@@ -2,7 +2,6 @@ import {
   Controls,
   Description,
   Primary,
-  Stories,
   Subtitle,
   Title,
   Unstyled,
@@ -10,7 +9,6 @@ import {
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useId } from 'react';
 import { Button } from '../Button';
-import { Checkbox } from '../Checkbox';
 import { FormControlLabel, Label, RequirementBadge, SupportText } from '../FormControlLabel';
 import { Link } from '../Link';
 import {
@@ -38,6 +36,7 @@ const meta = {
   tags: ['autodocs'],
   argTypes: {
     hasError: { table: { disable: true } },
+    droppable: { table: { disable: true }, control: false },
   },
   parameters: {
     docs: {
@@ -50,7 +49,6 @@ const meta = {
               <Description />
               <Primary />
               <Controls />
-              <Stories includePrimary={false} />
 
               <h2>コンポーネントのガイドライン</h2>
               <p>
@@ -159,35 +157,29 @@ const meta = {
               <h4>コード使用例</h4>
               <pre>
                 <code>
-                  {`import { useFileUpload, fileUploadDefaultMessages } from './FileUpload';
+                  {`import { FileUpload, FileUploadDropArea, FileUploadInput, useFileUpload } from './FileUpload';
 
 const MyComponent = () => {
   const {
-    files,
-    errors,
-    hasError,
-    inputRef,
-    selectButtonRef,
-    handleSelectButtonClick,
-    handleInputChange,
-    removeFile,
-    selectionSummarySuffix,
-    // ドラッグ＆ドロップ用
-    isDragOver,
-    handleDragEnter,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-  } = useFileUpload({
-    maxFiles: 5,
-    maxFileSize: '5MB',
-    maxTotalSize: '10MB',
-    accept: '.png,.jpg,.pdf',
-    droppable: true,
-  });
+    inputRef, selectButtonRef, dropAreaRef,
+    isDragOver, handleSelectButtonClick, handleInputChange,
+    handleDragEnter, handleDragOver, handleDragLeave, handleDrop,
+  } = useFileUpload({ droppable: true, dropAreaSize: 'normal' });
 
   return (
-    // コンポーネントの実装
+    <div>
+      <label htmlFor='file-upload'>参照するファイル</label>
+      <FileUpload droppable>
+        <FileUploadInput id='file-upload' ref={inputRef} onChange={handleInputChange} />
+        <FileUploadDropArea ref={dropAreaRef} isDragOver={isDragOver}
+          onDragEnter={handleDragEnter} onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave} onDrop={handleDrop}>
+          <button type='button' ref={selectButtonRef} onClick={handleSelectButtonClick}>
+            ファイルを選択
+          </button>
+        </FileUploadDropArea>
+      </FileUpload>
+    </div>
   );
 };`}
                 </code>
@@ -246,11 +238,11 @@ const MyComponent = () => {
                   </tr>
                   <tr>
                     <td>
-                      <code>dropAreaExpandable</code>
+                      <code>dropAreaSize</code>
                     </td>
-                    <td>boolean</td>
-                    <td>false</td>
-                    <td>全画面ドロップエリアを有効化</td>
+                    <td>'viewport' | 'normal'</td>
+                    <td>'viewport'</td>
+                    <td>ドロップエリアの範囲。通常型は 'normal'</td>
                   </tr>
                   <tr>
                     <td>
@@ -332,6 +324,13 @@ const MyComponent = () => {
                   </tr>
                   <tr>
                     <td>
+                      <code>dropAreaRef</code>
+                    </td>
+                    <td>RefObject</td>
+                    <td>ドロップエリアのref（ウィンドウ全体型の表示判定に使用）</td>
+                  </tr>
+                  <tr>
+                    <td>
                       <code>handleSelectButtonClick</code>
                     </td>
                     <td>function</td>
@@ -368,6 +367,21 @@ const MyComponent = () => {
                   PlaygroundのStory
                 </Link>
                 のコードを参照してください。
+              </p>
+
+              <h3>ドロップエリアのサイズ</h3>
+              <p>
+                画面内にファイルアップロードが1つだけの場合は、<code>dropAreaSize</code>を省略して
+                ウィンドウ全体型（<code>'viewport'</code>
+                ）を使用します。ドロップエリアが画面内にあるとき、
+                ファイルをドラッグするとウィンドウ全体にオーバーレイが表示されます。
+              </p>
+              <p>
+                画面内に複数のファイルアップロードがある場合は、各フックに
+                <code>dropAreaSize: 'normal'</code>を指定することを推奨します。
+                通常型ではコンポーネント内のドロップエリアにのみドロップできます。 フックが返す
+                <code>dropAreaRef</code>を<code>FileUploadDropArea</code>の<code>ref</code>
+                に指定してください。
               </p>
 
               <h3>エラーメッセージ</h3>
@@ -459,8 +473,8 @@ const messages = {
               <h3>複数ステップフォームでの使い方</h3>
               <p>
                 複数ステップのフォームで既存ファイルを引き継ぐ場合は、初期状態として既存ファイル情報を設定します。
-                <Link href='./?path=/story/component-dads-v2-fileupload--with-existing-files'>
-                  WithExistingFilesのStory
+                <Link href='./?path=/story/component-dads-v2-fileupload--multiple-files-selected'>
+                  Multiple Files SelectedのStory
                 </Link>
                 を参照してください。
               </p>
@@ -480,8 +494,6 @@ type FileUploadPlaygroundProps = {
   maxFileSize: string;
   maxTotalSize: string;
   accept: string;
-  droppable: boolean;
-  dropAreaExpandable: boolean;
 };
 
 export const Playground: StoryObj<FileUploadPlaygroundProps> = {
@@ -490,19 +502,16 @@ export const Playground: StoryObj<FileUploadPlaygroundProps> = {
     maxFileSize: { control: 'text' },
     maxTotalSize: { control: 'text' },
     accept: { control: 'text' },
-    droppable: { control: 'boolean' },
-    dropAreaExpandable: { control: 'boolean', if: { arg: 'droppable' } },
   },
   args: {
     maxFiles: 5,
     maxFileSize: '5MB',
     maxTotalSize: '10MB',
     accept: '.png,.jpg,.jpeg,.gif,.xlsx,.xls,.docx,.doc,.pptx,.ppt,.pdf',
-    droppable: true,
-    dropAreaExpandable: true,
   },
   render: (args) => {
-    const { maxFiles, maxFileSize, maxTotalSize, accept, droppable, dropAreaExpandable } = args;
+    const { maxFiles, maxFileSize, maxTotalSize, accept } = args;
+    const labelText = '参照する画像・ドキュメント';
 
     const customMessages = {
       ...fileUploadDefaultMessages,
@@ -525,7 +534,6 @@ export const Playground: StoryObj<FileUploadPlaygroundProps> = {
       files,
       errors,
       isDragOver,
-      isExpandedDropArea,
       showViewportOverlay,
       announcerText,
       announcerAssertiveText,
@@ -536,128 +544,29 @@ export const Playground: StoryObj<FileUploadPlaygroundProps> = {
       selectionSummarySuffix,
       inputRef,
       selectButtonRef,
+      dropAreaRef,
       removeFile,
       handleSelectButtonClick,
       handleInputChange,
-      handleExpandedDropAreaChange,
       handleDragEnter,
       handleDragOver,
       handleDragLeave,
       handleDrop,
-      handleViewportDragEnter,
       handleViewportDragOver,
-      handleViewportDragLeave,
       handleViewportDrop,
     } = useFileUpload({
       maxFiles,
       maxFileSize,
       maxTotalSize,
       accept,
-      droppable,
-      dropAreaExpandable,
+      droppable: true,
       messages: customMessages,
     });
-
-    // droppable=falseの場合はボタン自体がドロップゾーンになる
-    // droppable=trueの場合はFileUploadDropAreaがドロップゾーンなので、ボタンにはハンドラ不要
-    const buttonDragHandlers = droppable
-      ? {}
-      : {
-          onDragEnter: handleDragEnter,
-          onDragOver: handleDragOver,
-          onDragLeave: handleDragLeave,
-          onDrop: handleDrop,
-        };
-
-    const buttonArea = (
-      <div className='flex flex-wrap items-center gap-y-2 gap-x-4'>
-        <Button
-          id={buttonId}
-          type='button'
-          variant='outline'
-          size='md'
-          // droppable=falseの場合はボタン自体がドロップゾーンになるのでdata-dragover属性を付与
-          data-dragover={!droppable ? isDragOver : undefined}
-          className={`
-            shrink-0
-            group-data-[dragover=true]/drop-area:bg-key-300 group-data-[dragover=true]/drop-area:text-key-1200 group-data-[dragover=true]/drop-area:underline
-            group-data-[has-error=true]/file-upload:border-error-1
-            data-[dragover=true]:bg-key-300 data-[dragover=true]:text-key-1200 data-[dragover=true]:underline
-          `}
-          onClick={handleSelectButtonClick}
-          ref={selectButtonRef}
-          aria-labelledby={`${labelId} ${buttonId}`}
-          aria-describedby={`${selectedFilesId}-${selectionSummarySuffix} ${errorMessagesId} ${supportTextId}`}
-          {...buttonDragHandlers}
-        >
-          ファイルを選択
-        </Button>
-        {droppable && (
-          <p className='w-0 grow min-w-[12em]'>または、このエリア内にドラッグ＆ドロップ</p>
-        )}
-      </div>
-    );
-
-    const selectSummary = files.length > 0 && (
-      <p id={`${selectedFilesId}-${selectionSummarySuffix}`} className='mt-2'>
-        選択中：{files.length}個、{formatSize(totalSize)}（{totalSize.toLocaleString()}バイト）
-      </p>
-    );
-
-    const errorMessages = errors.length > 0 && (
-      <ul
-        id={errorMessagesId}
-        className='mt-2 p-0 list-none text-error-1 group-data-[droppable=true]/file-upload:text-error-2'
-      >
-        {errors.map((error) => (
-          <li key={error}>＊{error}</li>
-        ))}
-      </ul>
-    );
-
-    const fileList = (
-      <>
-        {files.length === 0 && <p className='mt-4'>ファイルが選択されていません</p>}
-        {files.length > 0 && (
-          <FileUploadFileList>
-            {files.map((file, index) => {
-              const hasFileError = file.errors && file.errors.length > 0;
-              return (
-                <FileUploadFileItem key={file.id} data-id={file.id} hasError={hasFileError}>
-                  <FileUploadFileMarker />
-                  <FileUploadFileInfo>
-                    <p>
-                      <FileUploadFileName id={`${file.id}-name`}>{file.name}</FileUploadFileName>
-                      <FileUploadFileMeta>
-                        <span>{formatSize(file.size)}</span>（
-                        <span>{file.size.toLocaleString()}</span>バイト）
-                      </FileUploadFileMeta>
-                    </p>
-                    {hasFileError && file.errors?.map((error) => <p key={error}>＊{error}</p>)}
-                  </FileUploadFileInfo>
-                  <Button
-                    id={`${file.id}-remove`}
-                    type='button'
-                    variant='text'
-                    size='xs'
-                    className='order-[-1] shrink-0 min-w-12 min-h-[calc(30/16*1rem)] text-oln-16B-100'
-                    onClick={() => removeFile(file.id, index)}
-                    aria-labelledby={`${file.id}-remove ${file.id}-name`}
-                  >
-                    解除
-                  </Button>
-                </FileUploadFileItem>
-              );
-            })}
-          </FileUploadFileList>
-        )}
-      </>
-    );
 
     return (
       <FormControlLabel>
         <Label id={labelId} htmlFor={inputId}>
-          参照する画像・ドキュメント
+          {labelText}
           <RequirementBadge isOptional>※任意</RequirementBadge>
         </Label>
         <SupportText id={supportTextId}>
@@ -672,11 +581,11 @@ export const Playground: StoryObj<FileUploadPlaygroundProps> = {
             ? `合計${maxTotalSize}（${maxTotalSizeBytes.toLocaleString()}バイト）まで`
             : ''}
         </SupportText>
-        <div>
-          <FileUpload maxFiles={maxFiles} hasError={hasError} droppable={droppable}>
+        <div className='mt-2'>
+          <FileUpload maxFiles={maxFiles} hasError={hasError} droppable>
             <FileUploadInput
               id={inputId}
-              name='file-upload-1'
+              name='file-upload-playground'
               multiple={maxFiles > 1}
               accept={accept}
               ref={inputRef}
@@ -690,49 +599,96 @@ export const Playground: StoryObj<FileUploadPlaygroundProps> = {
               {announcerAssertiveText}
             </div>
 
-            {droppable ? (
-              <div>
-                <FileUploadDropArea
-                  isDragOver={isDragOver}
-                  onDragEnter={handleDragEnter}
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onDrop={handleDrop}
-                >
-                  {buttonArea}
-                  {selectSummary}
-                  {errorMessages}
-                  {dropAreaExpandable && (
-                    <p className='mt-12 -mb-4 -ml-1'>
-                      <Checkbox
-                        size='md'
-                        checked={isExpandedDropArea}
-                        onChange={(e) => handleExpandedDropAreaChange(e.target.checked)}
-                      >
-                        ドラッグ＆ドロップの範囲をこのブラウザウィンドウ全体に広げる
-                      </Checkbox>
-                    </p>
-                  )}
-                </FileUploadDropArea>
-                {fileList}
-              </div>
-            ) : (
-              <div>
-                {buttonArea}
-                {selectSummary}
-                {errorMessages}
-                {fileList}
-              </div>
-            )}
+            <div>
+              <FileUploadDropArea
+                ref={dropAreaRef}
+                isDragOver={isDragOver}
+                onDragEnter={handleDragEnter}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              >
+                <div className='flex flex-col items-start gap-3'>
+                  <Button
+                    id={buttonId}
+                    type='button'
+                    variant='outline'
+                    size='md'
+                    className='mb-2 group-data-[dragover=true]/drop-area:bg-key-300 group-data-[dragover=true]/drop-area:text-key-1200 group-data-[dragover=true]/drop-area:underline'
+                    onClick={handleSelectButtonClick}
+                    ref={selectButtonRef}
+                    aria-labelledby={`${labelId} ${buttonId}`}
+                    aria-describedby={`${selectedFilesId}-${selectionSummarySuffix} ${errorMessagesId} ${supportTextId}`}
+                  >
+                    ファイルを選択
+                  </Button>
+                  <span>または、</span>
+                  <span>このエリア内にドラッグ＆ドロップ</span>
+                </div>
+              </FileUploadDropArea>
+              <p id={`${selectedFilesId}-${selectionSummarySuffix}`} className='mt-4'>
+                {files.length > 0
+                  ? `選択中：${files.length}個、${formatSize(totalSize)}（${totalSize.toLocaleString()}バイト）`
+                  : 'ファイルが選択されていません'}
+              </p>
+              <ul id={errorMessagesId} className='mt-2 text-error-1' hidden={errors.length === 0}>
+                {errors.map((error) => (
+                  <li key={error}>＊{error}</li>
+                ))}
+              </ul>
+              {files.length > 0 && (
+                <FileUploadFileList>
+                  {files.map((file, index) => {
+                    const hasFileError = file.errors && file.errors.length > 0;
+                    return (
+                      <FileUploadFileItem key={file.id} data-id={file.id} hasError={hasFileError}>
+                        {file.isExisting && (
+                          <input
+                            type='hidden'
+                            name='file-upload-existing'
+                            value={`temp-${file.id}`}
+                          />
+                        )}
+                        <FileUploadFileMarker />
+                        <FileUploadFileInfo>
+                          <p>
+                            <FileUploadFileName id={`${file.id}-name`}>
+                              {file.name}
+                            </FileUploadFileName>
+                            <FileUploadFileMeta>
+                              <span>{formatSize(file.size)}</span>（
+                              <span>{file.size.toLocaleString()}</span>バイト）
+                            </FileUploadFileMeta>
+                          </p>
+                          {file.errors?.map((error) => (
+                            <p key={error}>＊{error}</p>
+                          ))}
+                        </FileUploadFileInfo>
+                        <Button
+                          id={`${file.id}-remove`}
+                          type='button'
+                          variant='text'
+                          size='xs'
+                          className='order-[-1] shrink-0 min-w-12 min-h-[calc(30/16*1rem)] text-oln-16B-100'
+                          onClick={() => removeFile(file.id, index)}
+                          aria-labelledby={`${file.id}-remove ${file.id}-name`}
+                        >
+                          解除
+                        </Button>
+                      </FileUploadFileItem>
+                    );
+                  })}
+                </FileUploadFileList>
+              )}
+            </div>
 
-            {droppable && dropAreaExpandable && showViewportOverlay && (
+            {showViewportOverlay && (
               <FileUploadViewportOverlay
-                onDragEnter={handleViewportDragEnter}
                 onDragOver={handleViewportDragOver}
-                onDragLeave={handleViewportDragLeave}
                 onDrop={handleViewportDrop}
               >
                 <FileUploadViewportOverlayMessage>
+                  <span className='basis-full text-center text-[85%]'>{labelText}</span>
                   <span className='inline-block'>このエリア内にファイルを</span>
                   <span className='inline-block'>ドラッグ＆ドロップ</span>
                 </FileUploadViewportOverlayMessage>
@@ -745,7 +701,7 @@ export const Playground: StoryObj<FileUploadPlaygroundProps> = {
   },
 };
 
-export const WithExistingFiles: Story = {
+export const MultipleFilesSelected: Story = {
   render: () => {
     const initialFiles: FileInfo[] = [
       {
@@ -775,6 +731,7 @@ export const WithExistingFiles: Story = {
     const maxTotalSize = '10MB';
     const maxFileSize = '5MB';
     const accept = '.png,.jpg,.jpeg,.gif,.xlsx,.xls,.docx,.doc,.pptx,.ppt,.pdf';
+    const labelText = '参照する画像・ドキュメント';
 
     const customMessages = {
       ...fileUploadDefaultMessages,
@@ -797,7 +754,6 @@ export const WithExistingFiles: Story = {
       files,
       errors,
       isDragOver,
-      isExpandedDropArea,
       showViewportOverlay,
       announcerText,
       announcerAssertiveText,
@@ -808,17 +764,15 @@ export const WithExistingFiles: Story = {
       selectionSummarySuffix,
       inputRef,
       selectButtonRef,
+      dropAreaRef,
       removeFile,
       handleSelectButtonClick,
       handleInputChange,
-      handleExpandedDropAreaChange,
       handleDragEnter,
       handleDragOver,
       handleDragLeave,
       handleDrop,
-      handleViewportDragEnter,
       handleViewportDragOver,
-      handleViewportDragLeave,
       handleViewportDrop,
     } = useFileUpload({
       maxFiles,
@@ -826,7 +780,6 @@ export const WithExistingFiles: Story = {
       maxTotalSize,
       accept,
       droppable: true,
-      dropAreaExpandable: true,
       initialFiles,
       messages: customMessages,
     });
@@ -834,7 +787,7 @@ export const WithExistingFiles: Story = {
     return (
       <FormControlLabel>
         <Label id={labelId} htmlFor={inputId}>
-          参照する画像・ドキュメント
+          {labelText}
           <RequirementBadge isOptional>※任意</RequirementBadge>
         </Label>
         <SupportText id={supportTextId}>
@@ -849,11 +802,11 @@ export const WithExistingFiles: Story = {
             ? `合計${maxTotalSize}（${maxTotalSizeBytes.toLocaleString()}バイト）まで`
             : ''}
         </SupportText>
-        <div>
+        <div className='mt-2'>
           <FileUpload maxFiles={maxFiles} hasError={hasError} droppable>
             <FileUploadInput
               id={inputId}
-              name='file-upload-2'
+              name='file-upload-multiple-files-selected'
               multiple
               accept={accept}
               ref={inputRef}
@@ -869,19 +822,20 @@ export const WithExistingFiles: Story = {
 
             <div>
               <FileUploadDropArea
+                ref={dropAreaRef}
                 isDragOver={isDragOver}
                 onDragEnter={handleDragEnter}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
               >
-                <div className='flex flex-wrap items-center gap-y-2 gap-x-4'>
+                <div className='flex flex-col items-start gap-3'>
                   <Button
                     id={buttonId}
                     type='button'
                     variant='outline'
                     size='md'
-                    className='shrink-0 group-data-[dragover=true]/drop-area:bg-key-300 group-data-[dragover=true]/drop-area:text-key-1200 group-data-[dragover=true]/drop-area:underline group-data-[has-error=true]/file-upload:border-error-1'
+                    className='mb-2 group-data-[dragover=true]/drop-area:bg-key-300 group-data-[dragover=true]/drop-area:text-key-1200 group-data-[dragover=true]/drop-area:underline'
                     onClick={handleSelectButtonClick}
                     ref={selectButtonRef}
                     aria-labelledby={`${labelId} ${buttonId}`}
@@ -889,32 +843,212 @@ export const WithExistingFiles: Story = {
                   >
                     ファイルを選択
                   </Button>
-                  <p className='w-0 grow min-w-[12em]'>または、このエリア内にドラッグ＆ドロップ</p>
+                  <span>または、</span>
+                  <span>このエリア内にドラッグ＆ドロップ</span>
                 </div>
-                {files.length > 0 && (
-                  <p id={`${selectedFilesId}-${selectionSummarySuffix}`} className='mt-2'>
-                    選択中：{files.length}個、{formatSize(totalSize)}（{totalSize.toLocaleString()}
-                    バイト）
-                  </p>
-                )}
-                {errors.length > 0 && (
-                  <ul id={errorMessagesId} className='mt-2 p-0 list-none text-error-2'>
-                    {errors.map((error) => (
-                      <li key={error}>＊{error}</li>
-                    ))}
-                  </ul>
-                )}
-                <p className='mt-12 -mb-4 -ml-1'>
-                  <Checkbox
-                    size='md'
-                    checked={isExpandedDropArea}
-                    onChange={(e) => handleExpandedDropAreaChange(e.target.checked)}
-                  >
-                    ドラッグ＆ドロップの範囲をこのブラウザウィンドウ全体に広げる
-                  </Checkbox>
-                </p>
               </FileUploadDropArea>
-              {files.length === 0 && <p className='mt-4'>ファイルが選択されていません</p>}
+              <p id={`${selectedFilesId}-${selectionSummarySuffix}`} className='mt-4'>
+                {files.length > 0
+                  ? `選択中：${files.length}個、${formatSize(totalSize)}（${totalSize.toLocaleString()}バイト）`
+                  : 'ファイルが選択されていません'}
+              </p>
+              <ul id={errorMessagesId} className='mt-2 text-error-1' hidden={errors.length === 0}>
+                {errors.map((error) => (
+                  <li key={error}>＊{error}</li>
+                ))}
+              </ul>
+              {files.length > 0 && (
+                <FileUploadFileList>
+                  {files.map((file, index) => {
+                    const hasFileError = file.errors && file.errors.length > 0;
+                    return (
+                      <FileUploadFileItem key={file.id} data-id={file.id} hasError={hasFileError}>
+                        {file.isExisting && (
+                          <input
+                            type='hidden'
+                            name='file-upload-multiple-files-selected-existing'
+                            value={`temp-${file.id}`}
+                          />
+                        )}
+                        <FileUploadFileMarker />
+                        <FileUploadFileInfo>
+                          <p>
+                            <FileUploadFileName id={`${file.id}-name`}>
+                              {file.name}
+                            </FileUploadFileName>
+                            <FileUploadFileMeta>
+                              <span>{formatSize(file.size)}</span>（
+                              <span>{file.size.toLocaleString()}</span>バイト）
+                            </FileUploadFileMeta>
+                          </p>
+                          {file.errors?.map((error) => (
+                            <p key={error}>＊{error}</p>
+                          ))}
+                        </FileUploadFileInfo>
+                        <Button
+                          id={`${file.id}-remove`}
+                          type='button'
+                          variant='text'
+                          size='xs'
+                          className='order-[-1] shrink-0 min-w-12 min-h-[calc(30/16*1rem)] text-oln-16B-100'
+                          onClick={() => removeFile(file.id, index)}
+                          aria-labelledby={`${file.id}-remove ${file.id}-name`}
+                        >
+                          解除
+                        </Button>
+                      </FileUploadFileItem>
+                    );
+                  })}
+                </FileUploadFileList>
+              )}
+            </div>
+
+            {showViewportOverlay && (
+              <FileUploadViewportOverlay
+                onDragOver={handleViewportDragOver}
+                onDrop={handleViewportDrop}
+              >
+                <FileUploadViewportOverlayMessage>
+                  <span className='basis-full text-center text-[85%]'>{labelText}</span>
+                  <span className='inline-block'>このエリア内にファイルを</span>
+                  <span className='inline-block'>ドラッグ＆ドロップ</span>
+                </FileUploadViewportOverlayMessage>
+              </FileUploadViewportOverlay>
+            )}
+          </FileUpload>
+        </div>
+      </FormControlLabel>
+    );
+  },
+};
+
+export const NonExpandingDropArea: Story = {
+  render: () => {
+    const maxFiles = 5;
+    const maxFileSize = '5MB';
+    const maxTotalSize = '10MB';
+    const accept = '.png,.jpg,.jpeg,.gif,.xlsx,.xls,.docx,.doc,.pptx,.ppt,.pdf';
+    const labelText = '参照する画像・ドキュメント';
+    const customMessages = {
+      ...fileUploadDefaultMessages,
+      error: {
+        ...fileUploadDefaultMessages.error,
+        invalidType:
+          'PNG/JPEG/GIF形式の画像、Excel/Word/PowerPoint/PDF形式のドキュメントだけが選択できます。',
+      },
+    };
+
+    const labelId = useId();
+    const buttonId = useId();
+    const inputId = useId();
+    const supportTextId = useId();
+    const errorMessagesId = useId();
+    const selectedFilesId = useId();
+
+    const {
+      files,
+      errors,
+      isDragOver,
+      announcerText,
+      announcerAssertiveText,
+      totalSize,
+      hasError,
+      maxFileSizeBytes,
+      maxTotalSizeBytes,
+      selectionSummarySuffix,
+      inputRef,
+      selectButtonRef,
+      dropAreaRef,
+      removeFile,
+      handleSelectButtonClick,
+      handleInputChange,
+      handleDragEnter,
+      handleDragOver,
+      handleDragLeave,
+      handleDrop,
+    } = useFileUpload({
+      maxFiles,
+      maxFileSize,
+      maxTotalSize,
+      accept,
+      droppable: true,
+      dropAreaSize: 'normal',
+      messages: customMessages,
+    });
+
+    return (
+      <FormControlLabel>
+        <Label id={labelId} htmlFor={inputId}>
+          {labelText}
+          <RequirementBadge isOptional>※任意</RequirementBadge>
+        </Label>
+        <SupportText id={supportTextId}>
+          対応ファイル：PNG/JPEG/GIF形式の画像、Excel/Word/PowerPoint/PDF形式のドキュメント
+          <br />
+          {maxFiles}ファイルまで選択可能。
+          {maxFileSizeBytes
+            ? `1ファイルあたり${maxFileSize}（${maxFileSizeBytes.toLocaleString()}バイト）まで`
+            : ''}
+          {maxFileSizeBytes && maxTotalSizeBytes ? '、' : ''}
+          {maxTotalSizeBytes
+            ? `合計${maxTotalSize}（${maxTotalSizeBytes.toLocaleString()}バイト）まで`
+            : ''}
+        </SupportText>
+        <div className='mt-2'>
+          <FileUpload maxFiles={maxFiles} hasError={hasError} droppable>
+            <FileUploadInput
+              id={inputId}
+              name='file-upload-non-expanding-drop-area'
+              multiple={maxFiles > 1}
+              accept={accept}
+              ref={inputRef}
+              onChange={handleInputChange}
+            />
+
+            <div className='sr-only' aria-live='polite'>
+              {announcerText}
+            </div>
+            <div className='sr-only' aria-live='assertive'>
+              {announcerAssertiveText}
+            </div>
+
+            <div>
+              <FileUploadDropArea
+                ref={dropAreaRef}
+                isDragOver={isDragOver}
+                onDragEnter={handleDragEnter}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              >
+                <div className='flex flex-col items-start gap-3'>
+                  <Button
+                    id={buttonId}
+                    type='button'
+                    variant='outline'
+                    size='md'
+                    className='mb-2 group-data-[dragover=true]/drop-area:bg-key-300 group-data-[dragover=true]/drop-area:text-key-1200 group-data-[dragover=true]/drop-area:underline'
+                    onClick={handleSelectButtonClick}
+                    ref={selectButtonRef}
+                    aria-labelledby={`${labelId} ${buttonId}`}
+                    aria-describedby={`${selectedFilesId}-${selectionSummarySuffix} ${errorMessagesId} ${supportTextId}`}
+                  >
+                    ファイルを選択
+                  </Button>
+                  <span>または、</span>
+                  <span>このエリア内にドラッグ＆ドロップ</span>
+                </div>
+              </FileUploadDropArea>
+              <p id={`${selectedFilesId}-${selectionSummarySuffix}`} className='mt-4'>
+                {files.length > 0
+                  ? `選択中：${files.length}個、${formatSize(totalSize)}（${totalSize.toLocaleString()}バイト）`
+                  : 'ファイルが選択されていません'}
+              </p>
+              <ul id={errorMessagesId} className='mt-2 text-error-1' hidden={errors.length === 0}>
+                {errors.map((error) => (
+                  <li key={error}>＊{error}</li>
+                ))}
+              </ul>
               {files.length > 0 && (
                 <FileUploadFileList>
                   {files.map((file, index) => {
@@ -939,8 +1073,331 @@ export const WithExistingFiles: Story = {
                               <span>{file.size.toLocaleString()}</span>バイト）
                             </FileUploadFileMeta>
                           </p>
-                          {hasFileError &&
-                            file.errors?.map((error) => <p key={error}>＊{error}</p>)}
+                          {file.errors?.map((error) => (
+                            <p key={error}>＊{error}</p>
+                          ))}
+                        </FileUploadFileInfo>
+                        <Button
+                          id={`${file.id}-remove`}
+                          type='button'
+                          variant='text'
+                          size='xs'
+                          className='order-[-1] shrink-0 min-w-12 min-h-[calc(30/16*1rem)] text-oln-16B-100'
+                          onClick={() => removeFile(file.id, index)}
+                          aria-labelledby={`${file.id}-remove ${file.id}-name`}
+                        >
+                          解除
+                        </Button>
+                      </FileUploadFileItem>
+                    );
+                  })}
+                </FileUploadFileList>
+              )}
+            </div>
+          </FileUpload>
+        </div>
+      </FormControlLabel>
+    );
+  },
+};
+
+export const WithoutDropArea: Story = {
+  render: () => {
+    const maxFiles = 5;
+    const labelText = '添付ファイル';
+
+    const labelId = useId();
+    const buttonId = useId();
+    const inputId = useId();
+    const supportTextId = useId();
+    const errorMessagesId = useId();
+    const selectedFilesId = useId();
+
+    const {
+      files,
+      errors,
+      isDragOver,
+      announcerText,
+      announcerAssertiveText,
+      totalSize,
+      hasError,
+      selectionSummarySuffix,
+      inputRef,
+      selectButtonRef,
+      removeFile,
+      handleSelectButtonClick,
+      handleInputChange,
+      handleDragEnter,
+      handleDragOver,
+      handleDragLeave,
+      handleDrop,
+    } = useFileUpload({
+      maxFiles,
+      droppable: false,
+    });
+
+    return (
+      <FormControlLabel>
+        <Label id={labelId} htmlFor={inputId}>
+          {labelText}
+          <RequirementBadge isOptional>※任意</RequirementBadge>
+        </Label>
+        <SupportText id={supportTextId}>5ファイルまで選択可能</SupportText>
+        <div className='mt-2'>
+          <FileUpload maxFiles={maxFiles} hasError={hasError}>
+            <FileUploadInput
+              id={inputId}
+              name='file-upload-without-drop-area'
+              multiple={maxFiles > 1}
+              ref={inputRef}
+              onChange={handleInputChange}
+            />
+
+            <div className='sr-only' aria-live='polite'>
+              {announcerText}
+            </div>
+            <div className='sr-only' aria-live='assertive'>
+              {announcerAssertiveText}
+            </div>
+
+            <div>
+              <div className='flex flex-col items-start gap-3'>
+                <Button
+                  id={buttonId}
+                  type='button'
+                  variant='outline'
+                  size='md'
+                  data-dragover={isDragOver}
+                  className='data-[dragover=true]:bg-key-300 data-[dragover=true]:text-key-1200 data-[dragover=true]:underline'
+                  onClick={handleSelectButtonClick}
+                  ref={selectButtonRef}
+                  aria-labelledby={`${labelId} ${buttonId}`}
+                  onDragEnter={handleDragEnter}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  aria-describedby={`${selectedFilesId}-${selectionSummarySuffix} ${errorMessagesId} ${supportTextId}`}
+                >
+                  ファイルを選択
+                </Button>
+              </div>
+              <p id={`${selectedFilesId}-${selectionSummarySuffix}`} className='mt-4'>
+                {files.length > 0
+                  ? `選択中：${files.length}個、${formatSize(totalSize)}（${totalSize.toLocaleString()}バイト）`
+                  : 'ファイルが選択されていません'}
+              </p>
+              <ul id={errorMessagesId} className='mt-2 text-error-1' hidden={errors.length === 0}>
+                {errors.map((error) => (
+                  <li key={error}>＊{error}</li>
+                ))}
+              </ul>
+              {files.length > 0 && (
+                <FileUploadFileList>
+                  {files.map((file, index) => {
+                    const hasFileError = file.errors && file.errors.length > 0;
+                    return (
+                      <FileUploadFileItem key={file.id} data-id={file.id} hasError={hasFileError}>
+                        {file.isExisting && (
+                          <input
+                            type='hidden'
+                            name='file-upload-existing'
+                            value={`temp-${file.id}`}
+                          />
+                        )}
+                        <FileUploadFileMarker />
+                        <FileUploadFileInfo>
+                          <p>
+                            <FileUploadFileName id={`${file.id}-name`}>
+                              {file.name}
+                            </FileUploadFileName>
+                            <FileUploadFileMeta>
+                              <span>{formatSize(file.size)}</span>（
+                              <span>{file.size.toLocaleString()}</span>バイト）
+                            </FileUploadFileMeta>
+                          </p>
+                          {file.errors?.map((error) => (
+                            <p key={error}>＊{error}</p>
+                          ))}
+                        </FileUploadFileInfo>
+                        <Button
+                          id={`${file.id}-remove`}
+                          type='button'
+                          variant='text'
+                          size='xs'
+                          className='order-[-1] shrink-0 min-w-12 min-h-[calc(30/16*1rem)] text-oln-16B-100'
+                          onClick={() => removeFile(file.id, index)}
+                          aria-labelledby={`${file.id}-remove ${file.id}-name`}
+                        >
+                          解除
+                        </Button>
+                      </FileUploadFileItem>
+                    );
+                  })}
+                </FileUploadFileList>
+              )}
+            </div>
+          </FileUpload>
+        </div>
+      </FormControlLabel>
+    );
+  },
+};
+
+export const SingleFileSelected: Story = {
+  render: () => {
+    const initialFiles: FileInfo[] = [
+      {
+        id: 'file-abc123',
+        name: '運転免許証_表面.jpg',
+        size: 1887436,
+        isExisting: true,
+        errors: [],
+      },
+    ];
+
+    const maxFiles = 1;
+    const maxFileSize = '5MB';
+    const accept = '.png,.jpg,.jpeg,.gif,.pdf';
+    const labelText = '参照する画像・ドキュメント';
+    const customMessages = {
+      ...fileUploadDefaultMessages,
+      error: {
+        ...fileUploadDefaultMessages.error,
+        invalidType: 'PNG/JPEG/GIF形式の画像、PDF形式のドキュメントだけが選択できます。',
+      },
+    };
+
+    const labelId = useId();
+    const buttonId = useId();
+    const inputId = useId();
+    const supportTextId = useId();
+    const errorMessagesId = useId();
+    const selectedFilesId = useId();
+
+    const {
+      files,
+      errors,
+      isDragOver,
+      showViewportOverlay,
+      announcerText,
+      announcerAssertiveText,
+      totalSize,
+      hasError,
+      maxFileSizeBytes,
+      selectionSummarySuffix,
+      inputRef,
+      selectButtonRef,
+      dropAreaRef,
+      removeFile,
+      handleSelectButtonClick,
+      handleInputChange,
+      handleDragEnter,
+      handleDragOver,
+      handleDragLeave,
+      handleDrop,
+      handleViewportDragOver,
+      handleViewportDrop,
+    } = useFileUpload({
+      maxFiles,
+      maxFileSize,
+      accept,
+      droppable: true,
+      initialFiles,
+      messages: customMessages,
+    });
+
+    return (
+      <FormControlLabel>
+        <Label id={labelId} htmlFor={inputId}>
+          {labelText}
+          <RequirementBadge isOptional>※任意</RequirementBadge>
+        </Label>
+        <SupportText id={supportTextId}>
+          対応ファイル：PNG/JPEG/GIF形式の画像、PDF形式のドキュメント。{maxFileSize}（
+          {maxFileSizeBytes?.toLocaleString()}バイト）まで
+        </SupportText>
+        <div className='mt-2'>
+          <FileUpload maxFiles={maxFiles} hasError={hasError} droppable>
+            <FileUploadInput
+              id={inputId}
+              name='file-upload-single-file-selected'
+              multiple={maxFiles > 1}
+              accept={accept}
+              ref={inputRef}
+              onChange={handleInputChange}
+            />
+
+            <div className='sr-only' aria-live='polite'>
+              {announcerText}
+            </div>
+            <div className='sr-only' aria-live='assertive'>
+              {announcerAssertiveText}
+            </div>
+
+            <div>
+              <FileUploadDropArea
+                ref={dropAreaRef}
+                isDragOver={isDragOver}
+                onDragEnter={handleDragEnter}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              >
+                <div className='flex flex-col items-start gap-3'>
+                  <Button
+                    id={buttonId}
+                    type='button'
+                    variant='outline'
+                    size='md'
+                    className='mb-2 group-data-[dragover=true]/drop-area:bg-key-300 group-data-[dragover=true]/drop-area:text-key-1200 group-data-[dragover=true]/drop-area:underline'
+                    onClick={handleSelectButtonClick}
+                    ref={selectButtonRef}
+                    aria-labelledby={`${labelId} ${buttonId}`}
+                    aria-describedby={`${selectedFilesId}-${selectionSummarySuffix} ${errorMessagesId} ${supportTextId}`}
+                  >
+                    ファイルを選択
+                  </Button>
+                  <span>または、</span>
+                  <span>このエリア内にドラッグ＆ドロップ</span>
+                </div>
+              </FileUploadDropArea>
+              <p id={`${selectedFilesId}-${selectionSummarySuffix}`} className='mt-4'>
+                {files.length > 0
+                  ? `選択中：${files.length}個、${formatSize(totalSize)}（${totalSize.toLocaleString()}バイト）`
+                  : 'ファイルが選択されていません'}
+              </p>
+              <ul id={errorMessagesId} className='mt-2 text-error-1' hidden={errors.length === 0}>
+                {errors.map((error) => (
+                  <li key={error}>＊{error}</li>
+                ))}
+              </ul>
+              {files.length > 0 && (
+                <FileUploadFileList>
+                  {files.map((file, index) => {
+                    const hasFileError = file.errors && file.errors.length > 0;
+                    return (
+                      <FileUploadFileItem key={file.id} data-id={file.id} hasError={hasFileError}>
+                        {file.isExisting && (
+                          <input
+                            type='hidden'
+                            name='file-upload-single-file-selected-existing'
+                            value={`temp-${file.id}`}
+                          />
+                        )}
+                        <FileUploadFileMarker />
+                        <FileUploadFileInfo>
+                          <p>
+                            <FileUploadFileName id={`${file.id}-name`}>
+                              {file.name}
+                            </FileUploadFileName>
+                            <FileUploadFileMeta>
+                              <span>{formatSize(file.size)}</span>（
+                              <span>{file.size.toLocaleString()}</span>バイト）
+                            </FileUploadFileMeta>
+                          </p>
+                          {file.errors?.map((error) => (
+                            <p key={error}>＊{error}</p>
+                          ))}
                         </FileUploadFileInfo>
                         <Button
                           id={`${file.id}-remove`}
@@ -962,12 +1419,224 @@ export const WithExistingFiles: Story = {
 
             {showViewportOverlay && (
               <FileUploadViewportOverlay
-                onDragEnter={handleViewportDragEnter}
                 onDragOver={handleViewportDragOver}
-                onDragLeave={handleViewportDragLeave}
                 onDrop={handleViewportDrop}
               >
                 <FileUploadViewportOverlayMessage>
+                  <span className='basis-full text-center text-[85%]'>{labelText}</span>
+                  <span className='inline-block'>このエリア内にファイルを</span>
+                  <span className='inline-block'>ドラッグ＆ドロップ</span>
+                </FileUploadViewportOverlayMessage>
+              </FileUploadViewportOverlay>
+            )}
+          </FileUpload>
+        </div>
+      </FormControlLabel>
+    );
+  },
+};
+
+export const FileError: Story = {
+  render: () => {
+    const maxFiles = 5;
+    const maxFileSize = '5MB';
+    const maxTotalSize = '10MB';
+    const accept = '.png,.jpg,.jpeg,.gif,.xlsx,.xls,.docx,.doc,.pptx,.ppt,.pdf';
+    const labelText = '参照する画像・ドキュメント';
+    const customMessages = {
+      ...fileUploadDefaultMessages,
+      error: {
+        ...fileUploadDefaultMessages.error,
+        invalidType:
+          'PNG/JPEG/GIF形式の画像、Excel/Word/PowerPoint/PDF形式のドキュメントだけが選択できます。',
+      },
+    };
+
+    const initialFiles: FileInfo[] = [
+      {
+        id: 'file-error-abc123',
+        name: 'スキャン画像.bmp',
+        size: 6501171,
+        isExisting: true,
+        errors: [customMessages.error.invalidType],
+      },
+      { id: 'file-def456', name: '健康保険証.pdf', size: 862208, isExisting: true, errors: [] },
+    ];
+
+    const labelId = useId();
+    const buttonId = useId();
+    const inputId = useId();
+    const supportTextId = useId();
+    const errorMessagesId = useId();
+    const selectedFilesId = useId();
+
+    const {
+      files,
+      errors,
+      isDragOver,
+      showViewportOverlay,
+      announcerText,
+      announcerAssertiveText,
+      totalSize,
+      hasError,
+      maxFileSizeBytes,
+      maxTotalSizeBytes,
+      selectionSummarySuffix,
+      inputRef,
+      selectButtonRef,
+      dropAreaRef,
+      removeFile,
+      handleSelectButtonClick,
+      handleInputChange,
+      handleDragEnter,
+      handleDragOver,
+      handleDragLeave,
+      handleDrop,
+      handleViewportDragOver,
+      handleViewportDrop,
+    } = useFileUpload({
+      maxFiles,
+      maxFileSize,
+      maxTotalSize,
+      accept,
+      droppable: true,
+      initialFiles,
+      messages: customMessages,
+    });
+
+    const displayedErrors =
+      errors.length > 0 ? errors : hasError ? [customMessages.error.hasFileErrors] : [];
+
+    return (
+      <FormControlLabel>
+        <Label id={labelId} htmlFor={inputId}>
+          {labelText}
+          <RequirementBadge isOptional>※任意</RequirementBadge>
+        </Label>
+        <SupportText id={supportTextId}>
+          対応ファイル：PNG/JPEG/GIF形式の画像、Excel/Word/PowerPoint/PDF形式のドキュメント
+          <br />
+          {maxFiles}ファイルまで選択可能。
+          {maxFileSizeBytes
+            ? `1ファイルあたり${maxFileSize}（${maxFileSizeBytes.toLocaleString()}バイト）まで`
+            : ''}
+          {maxFileSizeBytes && maxTotalSizeBytes ? '、' : ''}
+          {maxTotalSizeBytes
+            ? `合計${maxTotalSize}（${maxTotalSizeBytes.toLocaleString()}バイト）まで`
+            : ''}
+        </SupportText>
+        <div className='mt-2'>
+          <FileUpload maxFiles={maxFiles} hasError={hasError} droppable>
+            <FileUploadInput
+              id={inputId}
+              name='file-upload-file-error'
+              multiple={maxFiles > 1}
+              accept={accept}
+              ref={inputRef}
+              onChange={handleInputChange}
+            />
+
+            <div className='sr-only' aria-live='polite'>
+              {announcerText}
+            </div>
+            <div className='sr-only' aria-live='assertive'>
+              {announcerAssertiveText}
+            </div>
+
+            <div>
+              <FileUploadDropArea
+                ref={dropAreaRef}
+                isDragOver={isDragOver}
+                onDragEnter={handleDragEnter}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              >
+                <div className='flex flex-col items-start gap-3'>
+                  <Button
+                    id={buttonId}
+                    type='button'
+                    variant='outline'
+                    size='md'
+                    className='mb-2 group-data-[dragover=true]/drop-area:bg-key-300 group-data-[dragover=true]/drop-area:text-key-1200 group-data-[dragover=true]/drop-area:underline'
+                    onClick={handleSelectButtonClick}
+                    ref={selectButtonRef}
+                    aria-labelledby={`${labelId} ${buttonId}`}
+                    aria-describedby={`${selectedFilesId}-${selectionSummarySuffix} ${errorMessagesId} ${supportTextId}`}
+                  >
+                    ファイルを選択
+                  </Button>
+                  <span>または、</span>
+                  <span>このエリア内にドラッグ＆ドロップ</span>
+                </div>
+              </FileUploadDropArea>
+              <p id={`${selectedFilesId}-${selectionSummarySuffix}`} className='mt-4'>
+                {files.length > 0
+                  ? `選択中：${files.length}個、${formatSize(totalSize)}（${totalSize.toLocaleString()}バイト）`
+                  : 'ファイルが選択されていません'}
+              </p>
+              <ul
+                id={errorMessagesId}
+                className='mt-2 text-error-1'
+                hidden={displayedErrors.length === 0}
+              >
+                {displayedErrors.map((error) => (
+                  <li key={error}>＊{error}</li>
+                ))}
+              </ul>
+              {files.length > 0 && (
+                <FileUploadFileList>
+                  {files.map((file, index) => {
+                    const hasFileError = file.errors && file.errors.length > 0;
+                    return (
+                      <FileUploadFileItem key={file.id} data-id={file.id} hasError={hasFileError}>
+                        {file.isExisting && (
+                          <input
+                            type='hidden'
+                            name='file-upload-file-error-existing'
+                            value={`temp-${file.id}`}
+                          />
+                        )}
+                        <FileUploadFileMarker />
+                        <FileUploadFileInfo>
+                          <p>
+                            <FileUploadFileName id={`${file.id}-name`}>
+                              {file.name}
+                            </FileUploadFileName>
+                            <FileUploadFileMeta>
+                              <span>{formatSize(file.size)}</span>（
+                              <span>{file.size.toLocaleString()}</span>バイト）
+                            </FileUploadFileMeta>
+                          </p>
+                          {file.errors?.map((error) => (
+                            <p key={error}>＊{error}</p>
+                          ))}
+                        </FileUploadFileInfo>
+                        <Button
+                          id={`${file.id}-remove`}
+                          type='button'
+                          variant='text'
+                          size='xs'
+                          className='order-[-1] shrink-0 min-w-12 min-h-[calc(30/16*1rem)] text-oln-16B-100'
+                          onClick={() => removeFile(file.id, index)}
+                          aria-labelledby={`${file.id}-remove ${file.id}-name`}
+                        >
+                          解除
+                        </Button>
+                      </FileUploadFileItem>
+                    );
+                  })}
+                </FileUploadFileList>
+              )}
+            </div>
+
+            {showViewportOverlay && (
+              <FileUploadViewportOverlay
+                onDragOver={handleViewportDragOver}
+                onDrop={handleViewportDrop}
+              >
+                <FileUploadViewportOverlayMessage>
+                  <span className='basis-full text-center text-[85%]'>{labelText}</span>
                   <span className='inline-block'>このエリア内にファイルを</span>
                   <span className='inline-block'>ドラッグ＆ドロップ</span>
                 </FileUploadViewportOverlayMessage>

@@ -13,8 +13,8 @@ export type UseFileUploadOptions = {
   accept?: string;
   /** ドラッグ＆ドロップを有効化 */
   droppable?: boolean;
-  /** 全画面ドロップエリアを有効化 */
-  dropAreaExpandable?: boolean;
+  /** ドロップエリアのサイズ */
+  dropAreaSize?: 'viewport' | 'normal';
   /** 初期ファイル一覧 */
   initialFiles?: FileInfo[];
   /** カスタムメッセージ */
@@ -28,7 +28,7 @@ export const useFileUpload = (options: UseFileUploadOptions = {}) => {
     maxTotalSize,
     accept,
     droppable = false,
-    dropAreaExpandable = false,
+    dropAreaSize = 'viewport',
     initialFiles,
     messages,
   } = options;
@@ -44,7 +44,7 @@ export const useFileUpload = (options: UseFileUploadOptions = {}) => {
 
   const fileDrop = useFileDrop({
     droppable,
-    dropAreaExpandable,
+    dropAreaSize,
     onFilesAdded: fileState.addFiles,
     focusTargetRef: fileState.selectButtonRef,
     messages,
@@ -73,18 +73,15 @@ export const useFileUpload = (options: UseFileUploadOptions = {}) => {
 
     // From useFileDrop
     isDragOver: fileDrop.isDragOver,
-    isExpandedDropArea: fileDrop.isExpandedDropArea,
     showViewportOverlay: fileDrop.showViewportOverlay,
+    dropAreaRef: fileDrop.dropAreaRef,
     announcerText: fileDrop.announcerText,
     announcerAssertiveText: fileDrop.announcerAssertiveText,
-    handleExpandedDropAreaChange: fileDrop.handleExpandedDropAreaChange,
     handleDragEnter: fileDrop.handleDragEnter,
     handleDragOver: fileDrop.handleDragOver,
     handleDragLeave: fileDrop.handleDragLeave,
     handleDrop: fileDrop.handleDrop,
-    handleViewportDragEnter: fileDrop.handleViewportDragEnter,
     handleViewportDragOver: fileDrop.handleViewportDragOver,
-    handleViewportDragLeave: fileDrop.handleViewportDragLeave,
     handleViewportDrop: fileDrop.handleViewportDrop,
   };
 };

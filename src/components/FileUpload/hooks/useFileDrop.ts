@@ -5,8 +5,8 @@ import type { FileUploadMessages } from '../types';
 export type UseFileDropOptions = {
   /** ドラッグ＆ドロップを有効化 */
   droppable?: boolean;
-  /** 全画面ドロップエリアを有効化 */
-  dropAreaExpandable?: boolean;
+  /** ドロップエリアのサイズ */
+  dropAreaSize?: 'viewport' | 'normal';
   /** ファイル追加時のコールバック */
   onFilesAdded: (files: File[]) => void;
   /** フォーカスを戻すためのref */
@@ -15,27 +15,10 @@ export type UseFileDropOptions = {
   messages?: FileUploadMessages;
 };
 
-// 全画面ドロップエリアの排他制御用
-const expandedDropAreaState = {
-  activeCallback: null as (() => void) | null,
-};
-
-const registerExpandedDropArea = (callback: () => void) => {
-  if (expandedDropAreaState.activeCallback && expandedDropAreaState.activeCallback !== callback) {
-    expandedDropAreaState.activeCallback();
-  }
-  expandedDropAreaState.activeCallback = callback;
-};
-
-const unregisterExpandedDropArea = (callback: () => void) => {
-  if (expandedDropAreaState.activeCallback === callback) {
-    expandedDropAreaState.activeCallback = null;
-  }
-};
-
 export const useFileDrop = (options: UseFileDropOptions) => {
   const {
-    dropAreaExpandable = false,
+    droppable = false,
+    dropAreaSize = 'viewport',
     onFilesAdded,
     focusTargetRef,
     messages: customMessages,
@@ -44,16 +27,20 @@ export const useFileDrop = (options: UseFileDropOptions) => {
   const messages = customMessages ?? fileUploadDefaultMessages;
 
   const [isDragOver, setIsDragOver] = useState(false);
-  const [isExpandedDropArea, setIsExpandedDropArea] = useState(false);
   const [showViewportOverlay, setShowViewportOverlay] = useState(false);
   const [announcerText, setAnnouncerText] = useState('');
   const [announcerAssertiveText, setAnnouncerAssertiveText] = useState('');
 
+  const dropAreaRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
   const dragCounterRef = useRef(0);
+  const overlayVisibleRef = useRef(false);
   const announcerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const dragOverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dropAreaDragOverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const windowDragOverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dropAnnounceIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const collapseCallbackRef = useRef(() => setIsExpandedDropArea(false));
+
+  const hasFiles = (event: DragEvent | globalThis.DragEvent) =>
+    Array.from(event.dataTransfer?.types ?? []).includes('Files');
 
   const announceText = (text: string, assertive = false) => {
     if (announcerTimerRef.current) {
@@ -88,17 +75,37 @@ export const useFileDrop = (options: UseFileDropOptions) => {
     }, 3000);
   };
 
-  const handleExpandedDropAreaChange = (checked: boolean) => {
-    setIsExpandedDropArea(checked);
-    if (checked) {
-      registerExpandedDropArea(collapseCallbackRef.current);
-    } else {
-      unregisterExpandedDropArea(collapseCallbackRef.current);
+  const resetWindowDropArea = (announceUnavailable = false) => {
+    const wasVisible = overlayVisibleRef.current;
+    overlayVisibleRef.current = false;
+    setShowViewportOverlay(false);
+    stopDropAnnounce();
+    if (wasVisible && announceUnavailable) {
+      announceText(messages.announce.dropUnavailable, true);
     }
   };
 
-  // ドロップエリア用ハンドラ
-  const handleDragEnter = () => {
+  const resetWindowDragOverTimeout = () => {
+    if (windowDragOverTimerRef.current) clearTimeout(windowDragOverTimerRef.current);
+    windowDragOverTimerRef.current = setTimeout(() => resetWindowDropArea(true), 400);
+  };
+
+  const isDropAreaInViewport = () => {
+    const dropArea = dropAreaRef.current;
+    if (!dropArea?.checkVisibility()) return false;
+
+    const rect = dropArea.getBoundingClientRect();
+    return (
+      rect.bottom > 0 &&
+      rect.right > 0 &&
+      rect.top < window.innerHeight &&
+      rect.left < window.innerWidth
+    );
+  };
+
+  const handleDragEnter = (e: DragEvent) => {
+    if (!hasFiles(e)) return;
+
     dragCounterRef.current++;
     if (dragCounterRef.current === 1) {
       setIsDragOver(true);
@@ -107,129 +114,118 @@ export const useFileDrop = (options: UseFileDropOptions) => {
   };
 
   const handleDragOver = (e: DragEvent) => {
+    if (!hasFiles(e)) return;
+
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
+    if (dropAreaDragOverTimerRef.current) clearTimeout(dropAreaDragOverTimerRef.current);
+    dropAreaDragOverTimerRef.current = setTimeout(() => {
+      dragCounterRef.current = 0;
+      setIsDragOver(false);
+      if (!overlayVisibleRef.current) stopDropAnnounce();
+    }, 400);
   };
 
   const handleDragLeave = () => {
+    if (dragCounterRef.current === 0) return;
+
     dragCounterRef.current--;
     if (dragCounterRef.current === 0) {
       setIsDragOver(false);
-      stopDropAnnounce();
-      announceText(messages.announce.dropUnavailable, true);
+      if (!overlayVisibleRef.current) {
+        stopDropAnnounce();
+        announceText(messages.announce.dropUnavailable, true);
+      }
     }
   };
 
   const handleDrop = (e: DragEvent) => {
+    if (!hasFiles(e)) return;
+
     e.preventDefault();
+    if (dropAreaDragOverTimerRef.current) clearTimeout(dropAreaDragOverTimerRef.current);
     dragCounterRef.current = 0;
     setIsDragOver(false);
     stopDropAnnounce();
 
-    const fileList = Array.from(e.dataTransfer?.files || []);
+    const fileList = Array.from(e.dataTransfer.files);
     onFilesAdded(fileList);
     focusTargetRef?.current?.focus();
-  };
-
-  // ビューポートオーバーレイ用ハンドラ
-  const handleViewportDragEnter = () => {
-    dragCounterRef.current++;
-    if (dragCounterRef.current === 1) {
-      startDropAnnounce();
-    }
   };
 
   const handleViewportDragOver = (e: DragEvent) => {
+    if (!hasFiles(e)) return;
+
     e.preventDefault();
     e.stopPropagation();
     e.dataTransfer.dropEffect = 'copy';
-
-    if (dragOverTimerRef.current) {
-      clearTimeout(dragOverTimerRef.current);
-    }
-
-    dragOverTimerRef.current = setTimeout(() => {
-      if (showViewportOverlay) {
-        dragCounterRef.current = 0;
-        setShowViewportOverlay(false);
-      }
-    }, 300);
-  };
-
-  const handleViewportDragLeave = () => {
-    dragCounterRef.current--;
-    if (dragCounterRef.current === 0) {
-      setShowViewportOverlay(false);
-      stopDropAnnounce();
-      announceText(messages.announce.dropUnavailable, true);
-    }
+    resetWindowDragOverTimeout();
   };
 
   const handleViewportDrop = (e: DragEvent) => {
-    e.preventDefault();
-    dragCounterRef.current = 0;
-    setShowViewportOverlay(false);
-    stopDropAnnounce();
+    if (!hasFiles(e)) return;
 
-    const fileList = Array.from(e.dataTransfer?.files || []);
+    e.preventDefault();
+    if (windowDragOverTimerRef.current) clearTimeout(windowDragOverTimerRef.current);
+    resetWindowDropArea();
+
+    const fileList = Array.from(e.dataTransfer.files);
     onFilesAdded(fileList);
     focusTargetRef?.current?.focus();
   };
 
-  // ドキュメント全体のドラッグオーバーイベント
   useEffect(() => {
-    if (!dropAreaExpandable) return;
-
     const handleDocumentDragOver = (e: globalThis.DragEvent) => {
-      if (isExpandedDropArea) {
+      if (!hasFiles(e)) return;
+
+      if (droppable && dropAreaSize === 'viewport' && isDropAreaInViewport()) {
         e.preventDefault();
-        setShowViewportOverlay(true);
+        if (!overlayVisibleRef.current) {
+          overlayVisibleRef.current = true;
+          setShowViewportOverlay(true);
+          startDropAnnounce();
+        }
+      } else if (overlayVisibleRef.current) {
+        resetWindowDropArea();
       }
+
+      resetWindowDragOverTimeout();
     };
 
-    document.documentElement.addEventListener('dragover', handleDocumentDragOver);
+    const handleDocumentDrop = () => {
+      if (windowDragOverTimerRef.current) clearTimeout(windowDragOverTimerRef.current);
+      resetWindowDropArea();
+    };
+
+    document.addEventListener('dragover', handleDocumentDragOver);
+    document.addEventListener('drop', handleDocumentDrop);
     return () => {
-      document.documentElement.removeEventListener('dragover', handleDocumentDragOver);
+      document.removeEventListener('dragover', handleDocumentDragOver);
+      document.removeEventListener('drop', handleDocumentDrop);
     };
-  }, [dropAreaExpandable, isExpandedDropArea]);
+  });
 
-  // クリーンアップ
   // biome-ignore lint/correctness/useExhaustiveDependencies: クリーンアップは初回マウント時のみ実行
   useEffect(() => {
     return () => {
-      if (announcerTimerRef.current) {
-        clearTimeout(announcerTimerRef.current);
-      }
-      if (dragOverTimerRef.current) {
-        clearTimeout(dragOverTimerRef.current);
-      }
+      if (announcerTimerRef.current) clearTimeout(announcerTimerRef.current);
+      if (dropAreaDragOverTimerRef.current) clearTimeout(dropAreaDragOverTimerRef.current);
+      if (windowDragOverTimerRef.current) clearTimeout(windowDragOverTimerRef.current);
       stopDropAnnounce();
-      // 全画面ドロップエリアの登録解除
-      unregisterExpandedDropArea(collapseCallbackRef.current);
     };
   }, []);
 
   return {
-    // State
     isDragOver,
-    isExpandedDropArea,
     showViewportOverlay,
     announcerText,
     announcerAssertiveText,
-
-    // Handlers
-    handleExpandedDropAreaChange,
-
-    // Drop area handlers
+    dropAreaRef,
     handleDragEnter,
     handleDragOver,
     handleDragLeave,
     handleDrop,
-
-    // Viewport overlay handlers
-    handleViewportDragEnter,
     handleViewportDragOver,
-    handleViewportDragLeave,
     handleViewportDrop,
   };
 };
