@@ -22,6 +22,7 @@ export * from './components/Input';
 export * from './components/LanguageSelector';
 export * from './components/Link';
 export * from './components/List';
+export * from './components/MegaMenu';
 export * from './components/MenuList';
 export * from './components/MenuListBox';
 export * from './components/ModalDialog';

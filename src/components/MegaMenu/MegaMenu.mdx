@@ -1,0 +1,115 @@
+import { Canvas, Description, Meta, Stories, Subtitle, Title, Unstyled } from '@storybook/addon-docs/blocks';
+import * as MegaMenuStories from './MegaMenu.stories';
+
+<Meta of={MegaMenuStories} />
+
+<Unstyled>
+<div className='prose'>
+
+<Title />
+<Subtitle />
+<Description />
+<Canvas of={MegaMenuStories.Normal} withToolbar />
+<Stories includePrimary={false} />
+
+## 仕様
+
+### コンポーネント構成
+
+- `MegaMenu`: ネイティブdivのPopoverパネル。
+- `MegaMenuTitle`: タイトル領域。幅275px、最小幅200px、右境界線。
+- `MegaMenuMenu`: 通常メニュー列。幅248px、最小幅150px。
+- `MegaMenuBannerMenu`: バナー列。幅248px、最小幅200px。
+- `MegaMenuBannerList`: バナーの縦並びul。
+- `MegaMenuBanner`: バナーリンク。hoverとfocus-visibleの表示。
+- `MegaMenuBannerInner`: ラベル・アイコンの横並び。
+- `MegaMenuBannerLabel`: バナー内のラベル。バナーのホバーに応じて下線を表示。
+- `useMegaMenu`: 展開ボタンのARIA同期と、水平メニューを基準とした位置・幅の調整。クライアント側で呼び出すフック。
+
+### Props・フック
+
+各要素は対応するネイティブdiv／ul／a／spanの属性を受け取ります。独自Propsはありません。`MegaMenu` の `popover` の既定値は `auto`。`id` は利用側で一意に指定します。
+
+`useMegaMenu()` は引数なしで `{ menuRef }` を返します。パネルごとに呼び出し、`menuRef` をパネルのrefに接続してください。パネルの `id` と一致する `popoverTarget` を持つ最初のボタンに `aria-expanded` を同期します。閉じる専用の `popoverTargetAction='hide'` ボタンは除外されます。
+
+### 機能仕様
+
+- 水平メニューと組み合わせる非モーダルなPopover。展開中もページや他の水平メニュー項目を操作可能。
+- 起点で開閉し、並列の別パネルを開くと現在のパネルを閉鎖。
+- Escape、パネル外のクリック、閉じるボタンで閉鎖。Tab移動やフォーカス復帰はブラウザのPopover動作を使用。
+- Tab／Shift+Tabなどによるフォーカス移動や、ポインターが水平メニュー・パネルから離れただけでは閉じません。
+- 水平メニューの下端・先頭項目の左端・領域の幅を基準に配置します。左右に1rem以上の余白を確保するよう、必要に応じて幅と位置を調整します。
+- 幅と高さを画面内に制限し、内容超過時はパネル内をスクロール。狭幅でも列は横並び。
+- 展開・リサイズ・スクロール時に位置と幅を更新します。フックが接続されているパネルは位置確定まで透明です。
+
+位置と幅は内部CSS変数 `--mega-menu-top` / `--mega-menu-left` / `--mega-menu-width` / `--mega-menu-viewport-width` と、余白 `--mega-menu-margin` で表します。フックが位置変数と内部属性 `data-positioning-enabled` / `data-positioned` を管理します。
+
+## 使い方
+
+### 基本的な使い方
+
+`HorizontalMenu` が描画する `ul` に `data-js-mega-menu-navigation` を指定します。各 `HorizontalMenuItem` の中で、展開ボタンの直後に対応するパネルを配置してください。
+
+```tsx
+import { useId } from 'react';
+import { HorizontalMenu, HorizontalMenuItem, HorizontalMenuItemButton } from '../HorizontalMenu';
+import { Link } from '../Link';
+import { MegaMenu, MegaMenuMenu, MegaMenuTitle, useMegaMenu } from './';
+
+function Navigation() {
+  const id = useId();
+  const { menuRef } = useMegaMenu();
+  return (
+    <nav aria-label='メインメニュー'>
+      <HorizontalMenu data-js-mega-menu-navigation=''>
+        <HorizontalMenuItem>
+          <HorizontalMenuItemButton popoverTarget={id}>政策</HorizontalMenuItemButton>
+          <MegaMenu id={id} ref={menuRef}>
+            <MegaMenuTitle>
+              <h2 className='text-std-28B-150'>政策</h2>
+              <p className='mt-8'><Link href='/policy' className='decoration-1'>政策一覧</Link></p>
+            </MegaMenuTitle>
+            <MegaMenuMenu><Link href='/policy/digital'>デジタル政策</Link></MegaMenuMenu>
+          </MegaMenu>
+        </HorizontalMenuItem>
+      </HorizontalMenu>
+    </nav>
+  );
+}
+```
+
+### 閉じるボタンの追加
+
+```tsx
+<button type='button' popoverTarget={id} popoverTargetAction='hide'>
+  閉じる
+</button>
+```
+
+閉じるボタンのスタイルは利用側で指定します。作例ではパネルの上段に見出し・説明・第2階層へのリンクを全幅で配置し、ボタンを `absolute` で上 `2rem`・右 `5rem` に配置しています。
+
+### 見出しと第2階層へのリンク
+
+タイトル・通常メニュー・バナーの各ブロックは任意です。タイトルブロックを使わない場合も、パネル内には見出しと第2階層へのリンクを必ず含めます。見出しの文言は対応する水平メニュー項目と揃えてください。装飾付き作例のように、見出し自体をリンクにすることもできます。
+
+作例では、見出しのリンクと第2階層へのリンクに `decoration-1` を指定し、通常時の下線を1pxにしています。
+
+タイトルの見出しには文書構造に合う要素と `text-std-28B-150` を指定します。説明段落には `mt-2`、第2階層へのリンクを別の段落にする場合は `mt-8` を指定します。通常メニュー列では `MenuList` の構成要素を組み合わせ、ホバー時に下線を表示するラベルを `MenuListItemLabel` で囲みます。
+
+### バナー・アイコンのクラス
+
+画像は生imgとして配置し、`block w-full h-auto rounded-8`、適切なwidth／height／altを指定します。ラベルは `MegaMenuBannerLabel` で囲み、ラベルだけを1/16remの下線対象にします。
+
+アイコンは生SVGとして配置します。先頭は `shrink-0`、ラベル末尾は `inline-block align-[-0.15em]`、項目末尾は `mt-0.5 -mr-1 ml-auto shrink-0`。例示用SVGは内蔵しません。装飾は `aria-hidden`、新規タブを示すアイコンは用途を説明するアクセシブルな名前を付けます。
+
+### 未対応ブラウザへの対応
+
+Popover API未対応ブラウザ向けには、利用側で [Popover Attribute Polyfill](https://github.com/oddbird/popover-polyfill) を先に読み込めます。この実装では追加パッケージなしでネイティブAPIを使用します。
+
+## 参考情報
+
+- [Popover API｜MDN](https://developer.mozilla.org/ja/docs/Web/API/Popover_API)
+- [Popover Attribute Polyfill](https://github.com/oddbird/popover-polyfill)
+
+</div>
+</Unstyled>
