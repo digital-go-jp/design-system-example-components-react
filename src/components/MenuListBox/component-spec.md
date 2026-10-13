@@ -1,5 +1,11 @@
 # MenuListBox 移植計画
 
+## メガメニュー移植に伴う更新（2026年10月13日）
+
+- MenuListの外郭div追加に追従し、作例は `MenuList > MenuListItems` に変更。
+- リストのid／role／aria-labelledbyは内側 `MenuListItems` に設定し、ラベルhoverは生spanに指定。
+- `MenuListBox.mdx` に文書を移行。実装・フックの挙動は既存テストで回帰確認。
+
 ## HTML reference
 
 - Source: https://github.com/digital-go-jp/design-system-example-components-html/tree/main/src/components/menu-list-box
