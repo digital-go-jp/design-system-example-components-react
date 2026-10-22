@@ -76,10 +76,13 @@
     "vitest": "^4.1.10",
     "vitest-browser-react": "^2.2.0"
   },
-  "engines": {
-    "node": ">=22"
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.12.1",
+      "onFail": "error"
+    }
   },
-  "engineStrict": true,
   "overrides": {
     "minimatch": ">=10.2.3",
     "@markuplint/selector": {
