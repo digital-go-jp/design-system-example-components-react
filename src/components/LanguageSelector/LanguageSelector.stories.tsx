@@ -543,13 +543,13 @@ export const Responsive: Story = {
           <LanguageSelectorButton
             aria-controls={`${sampleId}-menu`}
             aria-expanded={isMenuOpen}
-            className='!px-0 !gap-0 !rounded-4 hover:outline hover:outline-black desktop:!px-2 desktop:!gap-1 desktop:!rounded-8 desktop:hover:[&:not(:focus-visible)]:outline-0'
+            className='!px-0 !gap-0 !rounded-4 hover:outline hover:outline-black md:!px-2 md:!gap-1 md:!rounded-8 md:hover:[&:not(:focus-visible)]:outline-0'
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             ref={buttonRef}
           >
-            <LanguageSelectorGlobeIcon className='hidden desktop:block' />
-            <LanguageSelectorGlobeWithLabelIcon className='block desktop:hidden' />
-            <span className='hidden desktop:block desktop:mb-0.5'>Language</span>
+            <LanguageSelectorGlobeIcon className='hidden md:block' />
+            <LanguageSelectorGlobeWithLabelIcon className='block md:hidden' />
+            <span className='hidden md:block md:mb-0.5'>Language</span>
             <LanguageSelectorArrowIcon className='mt-0.5 group-[:has([aria-expanded="true"])]:rotate-180' />
           </LanguageSelectorButton>
           <LanguageSelectorMenu

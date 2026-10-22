@@ -54,7 +54,7 @@ export const Example: Story = {
     return (
       <div className='flex flex-col'>
         <Accordion className='text-std-16N-170'>
-          <AccordionSummary className='desktop:text-std-18N-160' id='accordion-example-summary-1'>
+          <AccordionSummary className='md:text-std-18N-160' id='accordion-example-summary-1'>
             <h3>ダミーテキストとは何ですか？</h3>
           </AccordionSummary>
           <AccordionContent>
@@ -72,7 +72,7 @@ export const Example: Story = {
         </Accordion>
 
         <Accordion className='text-std-16N-170'>
-          <AccordionSummary className='desktop:text-std-18N-160' id='accordion-example-summary-2'>
+          <AccordionSummary className='md:text-std-18N-160' id='accordion-example-summary-2'>
             <h3>
               ダミーテキストがデザインやレイアウトに使用されていることがよくありますが、どのような目的や意味で使用されているのでしょうか？
             </h3>
@@ -89,7 +89,7 @@ export const Example: Story = {
         </Accordion>
 
         <Accordion className='text-std-16N-170'>
-          <AccordionSummary className='desktop:text-std-18N-160' id='accordion-example-summary-3'>
+          <AccordionSummary className='md:text-std-18N-160' id='accordion-example-summary-3'>
             <h3>ダミーテキストはどのような場合に使用されますか？</h3>
           </AccordionSummary>
           <AccordionContent>

@@ -22,9 +22,9 @@ export const Example: Story = {
   render: () => {
     return (
       <EmergencyBannerBody>
-        <div className='flex flex-col gap-2 desktop:gap-4'>
+        <div className='flex flex-col gap-2 md:gap-4'>
           <p className='text-std-16N-170'>年月日</p>
-          <p className='text-std-16N-170 desktop:text-std-20N-150'>バナーデスクリプション</p>
+          <p className='text-std-16N-170 md:text-std-20N-150'>バナーデスクリプション</p>
         </div>
       </EmergencyBannerBody>
     );
