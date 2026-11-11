@@ -28,7 +28,7 @@ export const StepNavigation = (props: StepNavigationProps) => {
     ['--step-number-size' as string]: size === 'normal' ? 'calc(44/16*1rem)' : 'calc(32/16*1rem)',
     ['--step-number-margin' as string]: size === 'normal' ? 'calc(4/16*1rem)' : 'calc(3/16*1rem)',
     ['--step-outline-width' as string]: size === 'normal' ? 'calc(2/16*1rem)' : 'calc(1/16*1rem)',
-    ['--step-title-margin' as string]: size === 'normal' ? 'calc(24/16*1rem)' : 'calc(16/16*1rem)',
+    ['--step-title-margin' as string]: size === 'normal' ? 'calc(24/16*1rem)' : 'calc(20/16*1rem)',
     ['--step-description-margin' as string]:
       size === 'normal' ? 'calc(8/16*1rem)' : 'calc(4/16*1rem)',
   };
@@ -295,8 +295,9 @@ const stateIconClassName = `
 `;
 
 const stateLabelClassName = `
-  absolute top-[calc(100%+0.5rem)] -inset-x-full bottom-0 mx-auto my-0
-  w-[4em] h-[1.2em] bg-white text-dns-14N-120 text-center
+  absolute top-[calc(100%+0.375rem)] -inset-x-full bottom-0 mx-auto my-0
+  w-[4em] h-[1.2em] bg-white text-dns-16N-120 text-center
+  group-data-[size=small]/step-nav:top-[calc(100%+0.25rem)] group-data-[size=small]/step-nav:leading-100
 `;
 
 export type StepNavigationStateIndicatorProps = ComponentProps<'span'> & {
@@ -352,7 +353,7 @@ export const StepNavigationTitle = ({ children, className, ...rest }: StepNaviga
       className={`
         block font-bold [text-decoration-thickness:inherit]
         text-std-18B-160
-        group-data-[size=small]/step-nav:text-std-16B-170
+        group-data-[size=small]/step-nav:text-dns-16B-130
         group-data-[orientation=horizontal]/step-nav:mt-[var(--step-title-margin)]
         group-data-[orientation=vertical]/step-nav:py-[calc(var(--step-number-size)/2+var(--step-number-margin)-0.875rem)]
         ${className ?? ''}
