@@ -14,7 +14,7 @@ import {
 
 const meta = {
   id: 'Component/DADS v2/StepNavigation',
-  title: 'Component/ステップナビゲーション',
+  title: 'Component/ステップ表示',
   component: StepNavigation,
 } satisfies Meta<typeof StepNavigation>;
 

@@ -33,7 +33,7 @@ import { Link } from '../Link';
 ## コンポーネントのガイドライン
 
 <p>
-  <Link href='https://design.digital.go.jp/dads/components/step-navigation/' target='_blank'>ステップナビゲーション（概要）｜デジタル庁デザインシステムβ版</Link>
+  <Link href='https://design.digital.go.jp/dads/components/step-navigation/' target='_blank'>ステップ表示（概要）｜デジタル庁デザインシステムβ版</Link>
 </p>
 
 ## 仕様
@@ -66,7 +66,7 @@ import { Link } from '../Link';
       <td className='whitespace-nowrap'><code>orientation</code></td>
       <td>
         <div><code>'horizontal' | 'vertical'</code></div>
-        ステップナビゲーションの向き
+        ステップ表示の向き
       </td>
       <td><code>'horizontal'</code></td>
     </tr>
@@ -74,7 +74,7 @@ import { Link } from '../Link';
       <td className='whitespace-nowrap'><code>size</code></td>
       <td>
         <div><code>'normal' | 'small'</code></div>
-        ステップナビゲーションのサイズ
+        ステップ表示のサイズ
       </td>
       <td><code>'normal'</code></td>
     </tr>
@@ -306,7 +306,7 @@ import { Link } from '../Link';
 
 ### 番号のみで使用する
 
-タイトルと説明を省略し、番号のみのステップナビゲーションにできます。
+タイトルと説明を省略し、番号のみのステップ表示にできます。
 
 ```tsx
 <StepNavigationStep state="reached" first aria-current="true">
@@ -318,7 +318,7 @@ import { Link } from '../Link';
 
 ### ステップ幅をカスタマイズする（水平方向のみ）
 
-水平方向のステップナビゲーションでは、CSS カスタムプロパティでステップの幅を調整できます。
+水平方向のステップ表示では、CSS カスタムプロパティでステップの幅を調整できます。
 
 ```tsx
 <StepNavigation
