@@ -55,10 +55,10 @@ export const buttonVariantStyle: { [key in ButtonVariant]: string } = {
 };
 
 export const buttonSizeStyle: { [key in ButtonSize]: string } = {
-  lg: 'min-w-[calc(136/16*1rem)] min-h-14 rounded-8 px-4 py-3 text-oln-16B-100',
-  md: 'min-w-24 min-h-12 rounded-8 px-4 py-2 text-oln-16B-100',
-  sm: 'relative min-w-20 min-h-9 rounded-6 px-3 py-0.5 text-oln-16B-100 after:absolute after:inset-x-0 after:-inset-y-full after:m-auto after:h-[44px]',
-  xs: 'relative min-w-18 min-h-7 rounded-4 px-2 py-0.5 text-oln-14B-100 after:absolute after:inset-x-0 after:-inset-y-full after:m-auto after:h-[44px]',
+  lg: 'min-w-[calc(136/16*1rem)] min-h-14 rounded-8 px-4 data-[variant=solid-fill]:px-3 py-3 text-oln-16B-100',
+  md: 'min-w-24 min-h-12 rounded-8 px-4 data-[variant=solid-fill]:px-3 py-2 text-oln-16B-100',
+  sm: 'relative min-w-20 min-h-9 rounded-6 px-3 data-[variant=solid-fill]:px-2 py-0.5 text-oln-16B-100 after:absolute after:inset-x-0 after:-inset-y-full after:m-auto after:h-[44px]',
+  xs: 'relative min-w-[4.5rem] min-h-7 rounded-4 px-2 data-[variant=solid-fill]:px-1 py-0.5 text-oln-16B-100 after:absolute after:inset-x-0 after:-inset-y-full after:m-auto after:h-[44px]',
 };
 
 export type ButtonProps = {
@@ -79,7 +79,7 @@ export const Button = (props: ButtonProps) => {
 
   if (asChild) {
     return (
-      <Slot className={classNames} {...rest}>
+      <Slot className={classNames} data-variant={variant} {...rest}>
         {children}
       </Slot>
     );
@@ -92,6 +92,7 @@ export const Button = (props: ButtonProps) => {
   return (
     <button
       className={classNames}
+      data-variant={variant}
       onClick={props['aria-disabled'] ? handleDisabled : props.onClick}
       {...rest}
     >
