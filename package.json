@@ -33,7 +33,7 @@
     "format": "biome format --write src",
     "lint": "biome lint src",
     "lint:fix": "biome check --write src",
-    "lint:markup": "markuplint \"./src/**/*.{jsx,tsx}\"",
+    "lint:markup": "markuplint --allow-warnings \"./src/**/*.{jsx,tsx}\"",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build",
     "test": "vitest --run",

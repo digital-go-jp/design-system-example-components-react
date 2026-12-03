@@ -585,7 +585,9 @@ export const TableHeaderWithRowspan = {
 export const IndentedRows = {
   render: () => (
     <table className='w-full text-std-16N-170'>
-      <col className='w-8' />
+      <colgroup>
+        <col className='w-8' />
+      </colgroup>
       <thead>
         <tr className='border-b border-black bg-solid-gray-100'>
           <td className='px-4 py-5 text-start align-top' colSpan={2}></td>
