@@ -41,7 +41,7 @@ description: "Port a component from the HTML reference (digital-go-jp/design-sys
 
 3. **Write a port plan and get user approval before coding** — required.
    - After Steps 1–2, write `src/components/<Name>/component-spec.md` (template at the end of this file). Cover at minimum:
-     - **Component design**: which sub-components / props / `data-*` attributes you'll expose, how children compose, what is intentionally _not_ in the component API (e.g. placeholder icons — see below).
+     - **Component design**: which sub-components / props / `data-*` attributes you'll expose, how children compose, what is intentionally _not_ in the component API (e.g. placeholder icons — see below). For interactive widgets with a hook, decide which a11y-required markup lives inside which component, and whether the hook-to-parts wiring should be provided as a component (see [`component-rules`](../component-rules/SKILL.md) § _Designing for copy-and-paste use_).
      - **File layout**: which files you'll create. Default to one `<Name>.tsx` with Tailwind classes inline in the JSX; only propose `types.ts` / a hook file when the complexity actually warrants it (see [`component-rules`](../component-rules/SKILL.md) § _File layout_).
      - **Story plan**: which Stories to mirror from the HTML version (one per HTML file, plus `Playground`).
      - **Test plan**: whether tests are needed, with reasoning, and the target cases if any. Decision rule: [`write-tests`](../write-tests/SKILL.md).
