@@ -52,7 +52,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.15",
-    "@markuplint/jsx-parser": "^4.18.4",
+    "@markuplint/jsx-parser": "^5.8.0",
     "@markuplint/react-spec": "^4.18.4",
     "@storybook/addon-a11y": "^10.6.9",
     "@storybook/addon-docs": "^10.6.9",
