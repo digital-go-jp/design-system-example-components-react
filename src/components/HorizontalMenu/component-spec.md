@@ -31,7 +31,7 @@
 
 - Tailwind クラスのみ。`horizontal-menu.css` の BEM クラス名は持ち込まない
 - 下線（`border-bottom`）: `border-b border-solid-gray-420`
-- フォント: `font-bold text-dns-16B-130`
+- フォント: `text-dns-16B-130`
 - 現在地 (`aria-current`): `[aria-current]:bg-white [aria-current]:text-blue-1000`
 - フォーカス: `focus-visible:outline focus-visible:outline-4 ...`（既存コンポーネントのパターンに合わせる）
 - シェブロン回転: `aria-expanded="true"` のとき、シェブロン SVG に `group-aria-expanded/horizontal-menu-item:rotate-180` クラスを付与（親の `HorizontalMenuItemButton` は `group/horizontal-menu-item` を持つ）

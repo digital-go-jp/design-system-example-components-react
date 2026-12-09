@@ -49,6 +49,8 @@ React v18 の型定義では `ComponentProps<'input'>` に `ref` が含まれる
    };
 ```
 
-## 3. Popover API の属性名（サンプルコードのみ）
+## 3. Popover API の属性名
 
-LanguageSelector の Popover API を使ったサンプルでは `popoverTarget` を使用しています。React v18 では `popovertarget`（小文字）と記述してください。なお、React v18 の型定義には `popover` / `popovertarget` がないため、型エラーへの対処が必要です。
+`MegaMenu` コンポーネント本体で `popover` を使用しているほか、`LanguageSelector` の Popover API を使ったサンプルおよび `MegaMenu` の作例・ドキュメントの使い方で `popoverTarget` / `popoverTargetAction` を使用しています。
+
+React v18 では `popoverTarget` / `popoverTargetAction` を小文字（`popovertarget` / `popovertargetaction`）で記述してください。なお、React v18 の型定義には `popover` / `popovertarget` / `popovertargetaction` がないため、型エラーへの対処が必要です。

@@ -230,7 +230,7 @@ export const StandardWithButton = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 desktop:grid-flow-col desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 md:grid-flow-col md:gap-4 md:justify-end'>
               <Button type='button' size='md' variant='outline'>
                 アクションボタン
               </Button>
@@ -248,7 +248,7 @@ export const StandardWithButton = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 desktop:grid-flow-col desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 md:grid-flow-col md:gap-4 md:justify-end'>
               <Button
                 className='!text-solid-gray-800 hover:!text-solid-gray-900 hover:!bg-solid-gray-200 active:!text-black active:!bg-solid-gray-300'
                 size='md'
@@ -276,7 +276,7 @@ export const StandardWithButton = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 desktop:grid-flow-col desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 md:grid-flow-col md:gap-4 md:justify-end'>
               <Button
                 className='!text-warning-yellow-2 hover:!text-yellow-1000 hover:!bg-yellow-200 active:!text-yellow-1200 active:!bg-yellow-300'
                 size='md'
@@ -304,7 +304,7 @@ export const StandardWithButton = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 desktop:grid-flow-col desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 md:grid-flow-col md:gap-4 md:justify-end'>
               <Button
                 className='!text-error-1 hover:!text-red-1000 hover:!bg-red-200 active:!text-red-1200 active:!bg-red-300'
                 size='md'
@@ -332,7 +332,7 @@ export const StandardWithButton = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 desktop:grid-flow-col desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 md:grid-flow-col md:gap-4 md:justify-end'>
               <Button
                 className='!text-success-2 hover:!text-green-1000 hover:!bg-green-200 active:!text-green-1200 active:!bg-green-300'
                 size='md'
@@ -369,7 +369,7 @@ export const ColorChipWithButton = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 desktop:grid-flow-col desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 md:grid-flow-col md:gap-4 md:justify-end'>
               <Button type='button' size='md' variant='outline'>
                 アクションボタン
               </Button>
@@ -387,7 +387,7 @@ export const ColorChipWithButton = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 desktop:grid-flow-col desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 md:grid-flow-col md:gap-4 md:justify-end'>
               <Button
                 className='!text-solid-gray-800 hover:!text-solid-gray-900 hover:!bg-solid-gray-200 active:!text-black active:!bg-solid-gray-300'
                 size='md'
@@ -415,7 +415,7 @@ export const ColorChipWithButton = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 desktop:grid-flow-col desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 md:grid-flow-col md:gap-4 md:justify-end'>
               <Button
                 className='!text-warning-yellow-2 hover:!text-yellow-1000 hover:!bg-yellow-200 active:!text-yellow-1200 active:!bg-yellow-300'
                 size='md'
@@ -443,7 +443,7 @@ export const ColorChipWithButton = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 desktop:grid-flow-col desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 md:grid-flow-col md:gap-4 md:justify-end'>
               <Button
                 className='!text-error-1 hover:!text-red-1000 hover:!bg-red-200 active:!text-red-1200 active:!bg-red-300'
                 size='md'
@@ -471,7 +471,7 @@ export const ColorChipWithButton = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 desktop:grid-flow-col desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 md:grid-flow-col md:gap-4 md:justify-end'>
               <Button
                 className='!text-success-2 hover:!text-green-1000 hover:!bg-green-200 active:!text-green-1200 active:!bg-green-300'
                 size='md'
@@ -508,11 +508,11 @@ export const StandardWithButtonMobileHoriz = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 desktop:grid-cols-none desktop:gap-4 desktop:justify-end'>
-              <Button className='!px-3 desktop:!px-4' type='button' size='md' variant='outline'>
+            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 md:grid-cols-none md:gap-4 md:justify-end'>
+              <Button className='!px-3 md:!px-4' type='button' size='md' variant='outline'>
                 アクションボタン
               </Button>
-              <Button className='!px-3 desktop:!px-4' type='button' size='md' variant='solid-fill'>
+              <Button className='!px-3 md:!px-4' type='button' size='md' variant='solid-fill'>
                 アクションボタン
               </Button>
             </div>
@@ -526,9 +526,9 @@ export const StandardWithButtonMobileHoriz = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 desktop:grid-cols-none desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 md:grid-cols-none md:gap-4 md:justify-end'>
               <Button
-                className='!px-3 !text-solid-gray-800 hover:!text-solid-gray-900 hover:!bg-solid-gray-200 active:!text-black active:!bg-solid-gray-300 desktop:!px-4'
+                className='!px-3 !text-solid-gray-800 hover:!text-solid-gray-900 hover:!bg-solid-gray-200 active:!text-black active:!bg-solid-gray-300 md:!px-4'
                 size='md'
                 type='button'
                 variant='outline'
@@ -536,7 +536,7 @@ export const StandardWithButtonMobileHoriz = {
                 アクションボタン
               </Button>
               <Button
-                className='!px-3 !bg-solid-gray-800 hover:!bg-solid-gray-900 active:!bg-black desktop:!px-4'
+                className='!px-3 !bg-solid-gray-800 hover:!bg-solid-gray-900 active:!bg-black md:!px-4'
                 size='md'
                 type='button'
                 variant='solid-fill'
@@ -554,9 +554,9 @@ export const StandardWithButtonMobileHoriz = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 desktop:grid-cols-none desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 md:grid-cols-none md:gap-4 md:justify-end'>
               <Button
-                className='!px-3 !text-warning-yellow-2 hover:!text-yellow-1000 hover:!bg-yellow-200 active:!text-yellow-1200 active:!bg-yellow-300 desktop:!px-4'
+                className='!px-3 !text-warning-yellow-2 hover:!text-yellow-1000 hover:!bg-yellow-200 active:!text-yellow-1200 active:!bg-yellow-300 md:!px-4'
                 size='md'
                 type='button'
                 variant='outline'
@@ -564,7 +564,7 @@ export const StandardWithButtonMobileHoriz = {
                 アクションボタン
               </Button>
               <Button
-                className='!px-3 !bg-warning-yellow-2 hover:!bg-yellow-1100 active:!bg-yellow-1200 desktop:!px-4'
+                className='!px-3 !bg-warning-yellow-2 hover:!bg-yellow-1100 active:!bg-yellow-1200 md:!px-4'
                 size='md'
                 type='button'
                 variant='solid-fill'
@@ -582,9 +582,9 @@ export const StandardWithButtonMobileHoriz = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 desktop:grid-cols-none desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 md:grid-cols-none md:gap-4 md:justify-end'>
               <Button
-                className='!px-3 !text-error-1 hover:!text-red-1000 hover:!bg-red-200 active:!text-red-1200 active:!bg-red-300 desktop:!px-4'
+                className='!px-3 !text-error-1 hover:!text-red-1000 hover:!bg-red-200 active:!text-red-1200 active:!bg-red-300 md:!px-4'
                 size='md'
                 type='button'
                 variant='outline'
@@ -592,7 +592,7 @@ export const StandardWithButtonMobileHoriz = {
                 アクションボタン
               </Button>
               <Button
-                className='!px-3 !bg-error-1 hover:!bg-red-1000 active:!bg-red-1200 desktop:!px-4'
+                className='!px-3 !bg-error-1 hover:!bg-red-1000 active:!bg-red-1200 md:!px-4'
                 size='md'
                 type='button'
                 variant='solid-fill'
@@ -610,9 +610,9 @@ export const StandardWithButtonMobileHoriz = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 desktop:grid-cols-none desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 md:grid-cols-none md:gap-4 md:justify-end'>
               <Button
-                className='!px-3 !text-success-2 hover:!text-green-1000 hover:!bg-green-200 active:!text-green-1200 active:!bg-green-300 desktop:!px-4'
+                className='!px-3 !text-success-2 hover:!text-green-1000 hover:!bg-green-200 active:!text-green-1200 active:!bg-green-300 md:!px-4'
                 size='md'
                 type='button'
                 variant='outline'
@@ -620,7 +620,7 @@ export const StandardWithButtonMobileHoriz = {
                 アクションボタン
               </Button>
               <Button
-                className='!px-3 !bg-success-2 hover:!bg-green-1000 active:!bg-green-1200 desktop:!px-4'
+                className='!px-3 !bg-success-2 hover:!bg-green-1000 active:!bg-green-1200 md:!px-4'
                 size='md'
                 type='button'
                 variant='solid-fill'
@@ -647,11 +647,11 @@ export const ColorChipWithButtonMobileHoriz = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 desktop:grid-cols-none desktop:gap-4 desktop:justify-end'>
-              <Button className='!px-3 desktop:!px-4' type='button' size='md' variant='outline'>
+            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 md:grid-cols-none md:gap-4 md:justify-end'>
+              <Button className='!px-3 md:!px-4' type='button' size='md' variant='outline'>
                 アクションボタン
               </Button>
-              <Button className='!px-3 desktop:!px-4' type='button' size='md' variant='solid-fill'>
+              <Button className='!px-3 md:!px-4' type='button' size='md' variant='solid-fill'>
                 アクションボタン
               </Button>
             </div>
@@ -665,9 +665,9 @@ export const ColorChipWithButtonMobileHoriz = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 desktop:grid-cols-none desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 md:grid-cols-none md:gap-4 md:justify-end'>
               <Button
-                className='!px-3 !text-solid-gray-800 hover:!text-solid-gray-900 hover:!bg-solid-gray-200 active:!text-black active:!bg-solid-gray-300 desktop:!px-4'
+                className='!px-3 !text-solid-gray-800 hover:!text-solid-gray-900 hover:!bg-solid-gray-200 active:!text-black active:!bg-solid-gray-300 md:!px-4'
                 size='md'
                 type='button'
                 variant='outline'
@@ -675,7 +675,7 @@ export const ColorChipWithButtonMobileHoriz = {
                 アクションボタン
               </Button>
               <Button
-                className='!px-3 !bg-solid-gray-800 hover:!bg-solid-gray-900 active:!bg-black desktop:!px-4'
+                className='!px-3 !bg-solid-gray-800 hover:!bg-solid-gray-900 active:!bg-black md:!px-4'
                 size='md'
                 type='button'
                 variant='solid-fill'
@@ -693,9 +693,9 @@ export const ColorChipWithButtonMobileHoriz = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 desktop:grid-cols-none desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 md:grid-cols-none md:gap-4 md:justify-end'>
               <Button
-                className='!px-3 !text-warning-yellow-2 hover:!text-yellow-1000 hover:!bg-yellow-200 active:!text-yellow-1200 active:!bg-yellow-300 desktop:!px-4'
+                className='!px-3 !text-warning-yellow-2 hover:!text-yellow-1000 hover:!bg-yellow-200 active:!text-yellow-1200 active:!bg-yellow-300 md:!px-4'
                 size='md'
                 type='button'
                 variant='outline'
@@ -703,7 +703,7 @@ export const ColorChipWithButtonMobileHoriz = {
                 アクションボタン
               </Button>
               <Button
-                className='!px-3 !bg-warning-yellow-2 hover:!bg-yellow-1100 active:!bg-yellow-1200 desktop:!px-4'
+                className='!px-3 !bg-warning-yellow-2 hover:!bg-yellow-1100 active:!bg-yellow-1200 md:!px-4'
                 size='md'
                 type='button'
                 variant='solid-fill'
@@ -721,9 +721,9 @@ export const ColorChipWithButtonMobileHoriz = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 desktop:grid-cols-none desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 md:grid-cols-none md:gap-4 md:justify-end'>
               <Button
-                className='!px-3 !text-error-1 hover:!text-red-1000 hover:!bg-red-200 active:!text-red-1200 active:!bg-red-300 desktop:!px-4'
+                className='!px-3 !text-error-1 hover:!text-red-1000 hover:!bg-red-200 active:!text-red-1200 active:!bg-red-300 md:!px-4'
                 size='md'
                 type='button'
                 variant='outline'
@@ -731,7 +731,7 @@ export const ColorChipWithButtonMobileHoriz = {
                 アクションボタン
               </Button>
               <Button
-                className='!px-3 !bg-error-1 hover:!bg-red-1000 active:!bg-red-1200 desktop:!px-4'
+                className='!px-3 !bg-error-1 hover:!bg-red-1000 active:!bg-red-1200 md:!px-4'
                 size='md'
                 type='button'
                 variant='solid-fill'
@@ -749,9 +749,9 @@ export const ColorChipWithButtonMobileHoriz = {
         >
           <NotificationBannerBody>
             ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。ダミーテキストは、デザインの作成時に使用される仮の文章です。
-            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 desktop:grid-cols-none desktop:gap-4 desktop:justify-end'>
+            <div className='grid mt-2 gap-2 grid-flow-col grid-cols-2 md:grid-cols-none md:gap-4 md:justify-end'>
               <Button
-                className='!px-3 !text-success-2 hover:!text-green-1000 hover:!bg-green-200 active:!text-green-1200 active:!bg-green-300 desktop:!px-4'
+                className='!px-3 !text-success-2 hover:!text-green-1000 hover:!bg-green-200 active:!text-green-1200 active:!bg-green-300 md:!px-4'
                 size='md'
                 type='button'
                 variant='outline'
@@ -759,7 +759,7 @@ export const ColorChipWithButtonMobileHoriz = {
                 アクションボタン
               </Button>
               <Button
-                className='!px-3 !bg-success-2 hover:!bg-green-1000 active:!bg-green-1200 desktop:!px-4'
+                className='!px-3 !bg-success-2 hover:!bg-green-1000 active:!bg-green-1200 md:!px-4'
                 size='md'
                 type='button'
                 variant='solid-fill'
@@ -789,7 +789,7 @@ export const MobileCompact: StoryObj = {
           <time dateTime='2024-07-01'>2024年7月1日</time>
         </p>
         <p>ダミーテキストは、デザインの作成時に使用される仮の文章です。</p>
-        <div className='grid mt-2 gap-2 desktop:grid-flow-col desktop:gap-4 desktop:justify-end'>
+        <div className='grid mt-2 gap-2 md:grid-flow-col md:gap-4 md:justify-end'>
           <Button type='button' size='md' variant='outline'>
             アクションボタン
           </Button>

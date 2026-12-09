@@ -4,7 +4,14 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import * as stories from './FileUpload.stories';
 
-const { Playground, WithExistingFiles } = composeStories(stories);
+const {
+  Playground,
+  MultipleFilesSelected,
+  NonExpandingDropArea,
+  WithoutDropArea,
+  SingleFileSelected,
+  FileError,
+} = composeStories(stories);
 
 type MockFile = { name: string; size: number; type: string };
 
@@ -24,6 +31,16 @@ const getFileUploadRoot = () => document.querySelector('.group\\/file-upload') a
 const getFileItems = () =>
   Array.from(document.querySelectorAll('ul.\\[counter-reset\\:file-item\\] > li'));
 const getDropArea = () => document.querySelector('.group\\/drop-area') as HTMLElement;
+const getViewportOverlay = () => document.querySelector('.fixed.inset-0');
+const getAssertiveAnnouncer = () => document.querySelector('[aria-live="assertive"]');
+const dragOverDocument = (dataTransfer: DataTransfer) => {
+  document.dispatchEvent(new DragEvent('dragover', { bubbles: true, dataTransfer }));
+};
+const fileTransfer = () => {
+  const dataTransfer = new DataTransfer();
+  dataTransfer.items.add(new File(['content'], 'test.png', { type: 'image/png' }));
+  return dataTransfer;
+};
 
 describe('FileUpload 機能テスト', () => {
   describe('基本的な初期化とライフサイクル', () => {
@@ -372,9 +389,26 @@ describe('FileUpload 機能テスト', () => {
     });
   });
 
+  describe('ストーリーごとの構成', () => {
+    test('ドロップエリアなしではボタンからファイルを選択できる', async () => {
+      render(<WithoutDropArea />);
+      await expect.element(page.getByRole('button', { name: 'ファイルを選択' })).toBeVisible();
+      expect(document.querySelector('.group\\/drop-area')).toBeNull();
+      addMockFiles([{ name: 'document.pdf', size: 1024, type: 'application/pdf' }]);
+      await expect.element(page.getByText('document.pdf')).toBeVisible();
+    });
+
+    test('単一ファイル選択済みでは既存ファイルと単一ファイル用マーカーを表示する', async () => {
+      render(<SingleFileSelected />);
+      await expect.element(page.getByText('運転免許証_表面.jpg')).toBeVisible();
+      expect(getFileUploadRoot()).toHaveAttribute('data-multiple', 'false');
+      expect(getFileItems()).toHaveLength(1);
+    });
+  });
+
   describe('既存ファイルの読み込み', () => {
     test('HTMLに記述された既存ファイルが読み込まれるべき', async () => {
-      render(<WithExistingFiles />);
+      render(<MultipleFilesSelected />);
 
       await expect.element(page.getByText('運転免許証_表面.jpg')).toBeVisible();
       await expect.element(page.getByText('健康保険証.pdf')).toBeVisible();
@@ -382,7 +416,7 @@ describe('FileUpload 機能テスト', () => {
     });
 
     test('既存ファイルを削除できるべき', async () => {
-      render(<WithExistingFiles />);
+      render(<MultipleFilesSelected />);
       await expect.element(page.getByText('運転免許証_表面.jpg')).toBeVisible();
 
       const initialCount = getFileItems().length;
@@ -395,7 +429,7 @@ describe('FileUpload 機能テスト', () => {
     });
 
     test('既存ファイルに新規ファイルを追加できるべき', async () => {
-      render(<WithExistingFiles />);
+      render(<MultipleFilesSelected />);
       await expect.element(page.getByText('運転免許証_表面.jpg')).toBeVisible();
 
       const initialCount = getFileItems().length;
@@ -406,7 +440,7 @@ describe('FileUpload 機能テスト', () => {
     });
 
     test('既存ファイルの解除ボタンにaria-labelledbyが設定されるべき', async () => {
-      render(<WithExistingFiles />);
+      render(<MultipleFilesSelected />);
       await expect.element(page.getByText('運転免許証_表面.jpg')).toBeVisible();
 
       const removeButton = getFileItems()[0].querySelector('button');
@@ -417,6 +451,140 @@ describe('FileUpload 機能テスト', () => {
   });
 
   describe('ドラッグ＆ドロップ', () => {
+    test('ファイルのドラッグでは表示中のエリアを全画面に広げ、ラベルの要件表示を含めない', async () => {
+      render(<Playground />);
+      await expect.element(page.getByRole('button', { name: 'ファイルを選択' })).toBeVisible();
+
+      dragOverDocument(fileTransfer());
+
+      await vi.waitFor(() => expect(getViewportOverlay()).not.toBeNull());
+      expect(getViewportOverlay()).toHaveTextContent('参照する画像・ドキュメント');
+      expect(getViewportOverlay()).not.toHaveTextContent('※任意');
+    });
+
+    test('全画面表示時にドロップ可能と読み上げ、ドラッグが途絶えるとドロップエリア外と読み上げる', async () => {
+      render(<Playground />);
+      await expect.element(page.getByRole('button', { name: 'ファイルを選択' })).toBeVisible();
+
+      dragOverDocument(fileTransfer());
+      await vi.waitFor(() =>
+        expect(getAssertiveAnnouncer()).toHaveTextContent('ここにドロップできます。'),
+      );
+      await vi.waitFor(() => expect(getViewportOverlay()).toBeNull(), { timeout: 1500 });
+      await vi.waitFor(() =>
+        expect(getAssertiveAnnouncer()).toHaveTextContent('ドロップエリア外。'),
+      );
+    });
+
+    test('全画面オーバーレイにドロップしたときはドロップエリア外と読み上げない', async () => {
+      render(<Playground />);
+      await expect.element(page.getByRole('button', { name: 'ファイルを選択' })).toBeVisible();
+
+      const transfer = fileTransfer();
+      dragOverDocument(transfer);
+      await vi.waitFor(() =>
+        expect(getAssertiveAnnouncer()).toHaveTextContent('ここにドロップできます。'),
+      );
+      getViewportOverlay()?.dispatchEvent(
+        new DragEvent('drop', { bubbles: true, dataTransfer: transfer }),
+      );
+      await expect.element(page.getByText('test.png')).toBeVisible();
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      expect(getAssertiveAnnouncer()).not.toHaveTextContent('ドロップエリア外。');
+    });
+
+    test('ファイル以外のドラッグでは全画面に広げない', async () => {
+      render(<Playground />);
+      await expect.element(page.getByRole('button', { name: 'ファイルを選択' })).toBeVisible();
+      const transfer = new DataTransfer();
+      transfer.setData('text/plain', 'text');
+      dragOverDocument(transfer);
+      expect(getViewportOverlay()).toBeNull();
+    });
+
+    test('通常型はファイルをドラッグしても全画面に広げない', async () => {
+      render(<NonExpandingDropArea />);
+      await expect.element(page.getByRole('button', { name: 'ファイルを選択' })).toBeVisible();
+      dragOverDocument(fileTransfer());
+      expect(getViewportOverlay()).toBeNull();
+    });
+
+    test('画面外または非表示のドロップエリアは全画面に広げない', async () => {
+      render(<Playground />);
+      await expect.element(page.getByRole('button', { name: 'ファイルを選択' })).toBeVisible();
+      const dropArea = getDropArea();
+      dropArea.style.display = 'none';
+      dragOverDocument(fileTransfer());
+      expect(getViewportOverlay()).toBeNull();
+
+      dropArea.style.display = '';
+      dropArea.style.transform = 'translateY(200vh)';
+      dragOverDocument(fileTransfer());
+      expect(getViewportOverlay()).toBeNull();
+    });
+
+    test('ドラッグオーバーが400ms途絶えると全画面表示が消える', async () => {
+      render(<Playground />);
+      await expect.element(page.getByRole('button', { name: 'ファイルを選択' })).toBeVisible();
+      dragOverDocument(fileTransfer());
+      await vi.waitFor(() => expect(getViewportOverlay()).not.toBeNull());
+      await vi.waitFor(() => expect(getViewportOverlay()).toBeNull(), { timeout: 1500 });
+    });
+
+    test('全画面オーバーレイへのドロップでファイルを選択できる', async () => {
+      render(<Playground />);
+      await expect.element(page.getByRole('button', { name: 'ファイルを選択' })).toBeVisible();
+      const transfer = fileTransfer();
+      dragOverDocument(transfer);
+      await vi.waitFor(() => expect(getViewportOverlay()).not.toBeNull());
+      getViewportOverlay()?.dispatchEvent(
+        new DragEvent('drop', { bubbles: true, dataTransfer: transfer }),
+      );
+      await expect.element(page.getByText('test.png')).toBeVisible();
+      await vi.waitFor(() => expect(getViewportOverlay()).toBeNull());
+    });
+
+    test('ドキュメントでドロップすると全画面表示が消える', async () => {
+      render(<Playground />);
+      await expect.element(page.getByRole('button', { name: 'ファイルを選択' })).toBeVisible();
+      dragOverDocument(fileTransfer());
+      await vi.waitFor(() => expect(getViewportOverlay()).not.toBeNull());
+      document.dispatchEvent(
+        new DragEvent('drop', { bubbles: true, dataTransfer: fileTransfer() }),
+      );
+      await vi.waitFor(() => expect(getViewportOverlay()).toBeNull());
+    });
+
+    test('ドロップエリアのドラッグオーバーが400ms途絶えると強調を解除する', async () => {
+      render(<NonExpandingDropArea />);
+      await expect.element(page.getByRole('button', { name: 'ファイルを選択' })).toBeVisible();
+      const dropArea = getDropArea();
+      const transfer = fileTransfer();
+      dropArea.dispatchEvent(new DragEvent('dragenter', { bubbles: true, dataTransfer: transfer }));
+      dropArea.dispatchEvent(new DragEvent('dragover', { bubbles: true, dataTransfer: transfer }));
+      await vi.waitFor(() => expect(dropArea).toHaveAttribute('data-dragover', 'true'));
+      await vi.waitFor(() => expect(dropArea).not.toHaveAttribute('data-dragover'), {
+        timeout: 1500,
+      });
+    });
+
+    test('初期ファイルの個別エラーも全体のエラー状態に反映し、解除後に消える', async () => {
+      render(<FileError />);
+      await expect.element(page.getByText('スキャン画像.bmp')).toBeVisible();
+      expect(getFileUploadRoot()).toHaveAttribute('data-has-error', 'true');
+      expect(getDropArea().className).not.toContain('border-error-1');
+      await expect
+        .element(
+          page.getByText(
+            '＊選択したファイルにエラーがあります。該当ファイルをチェックしてください。',
+          ),
+        )
+        .toBeVisible();
+
+      getFileItems()[0].querySelector('button')?.click();
+      await expect.element(page.getByText('スキャン画像.bmp')).not.toBeInTheDocument();
+      expect(getFileUploadRoot()).not.toHaveAttribute('data-has-error');
+    });
     test('ドロップエリアにファイルをドロップできるべき', async () => {
       render(<Playground />);
       await expect.element(page.getByRole('button', { name: 'ファイルを選択' })).toBeVisible();

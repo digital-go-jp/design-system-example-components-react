@@ -37,7 +37,7 @@ export const WithButton: Story = {
       <NotificationBannerBody>
         <p>年月日</p>
         <p className='mt-2'>バナーデスクリプション</p>
-        <div className='grid mt-4 gap-2 desktop:grid-flow-col desktop:gap-4 desktop:justify-end'>
+        <div className='grid mt-4 gap-2 md:grid-flow-col md:gap-4 md:justify-end'>
           <Button type='button' size='md' variant='outline'>
             アクションボタン
           </Button>
@@ -56,11 +56,11 @@ export const WithButtonMobileHoriz: Story = {
       <NotificationBannerBody>
         <p>年月日</p>
         <p className='mt-2'>バナーデスクリプション</p>
-        <div className='grid mt-4 gap-2 grid-flow-col grid-cols-2 desktop:grid-cols-none desktop:gap-4 desktop:justify-end'>
-          <Button className='!px-3 desktop:!px-4' type='button' size='md' variant='outline'>
+        <div className='grid mt-4 gap-2 grid-flow-col grid-cols-2 md:grid-cols-none md:gap-4 md:justify-end'>
+          <Button className='!px-3 md:!px-4' type='button' size='md' variant='outline'>
             アクションボタン
           </Button>
-          <Button className='!px-3 desktop:!px-4' type='button' size='md' variant='solid-fill'>
+          <Button className='!px-3 md:!px-4' type='button' size='md' variant='solid-fill'>
             アクションボタン
           </Button>
         </div>

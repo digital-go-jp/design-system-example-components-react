@@ -9,9 +9,9 @@ export const EmergencyBannerButton = (props: Props) => {
     <a
       className={`
         relative block mx-auto p-[calc(18/16*1rem)] w-full border-2 border-transparent bg-error-1 text-white text-oln-16B-100 text-center rounded-12
-        desktop:p-5 desktop:w-fit desktop:min-w-[50%] desktop:border-4 desktop:rounded-16
+        md:p-5 md:w-fit md:min-w-[50%] md:border-4 md:rounded-16
         after:absolute after:inset-0 after:border-2 after:border-white after:rounded-[calc(10/16*1rem)]
-        desktop:after:border-4 desktop:after:rounded-12
+        md:after:border-4 md:after:rounded-12
         hover:underline hover:underline-offset-[calc(3/16*1rem)] hover:bg-error-2
         focus-visible:outline focus-visible:outline-[calc(4/16*1rem)] focus-visible:outline-black focus-visible:outline-offset-[calc(2/16*1rem)] focus-visible:ring-[calc(2/16*1rem)] focus-visible:ring-yellow-300
         ${className ?? ''}

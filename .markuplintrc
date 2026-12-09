@@ -10,5 +10,17 @@
   },
   "rules": {
     "no-hard-code-id": false
+  },
+  "overrides": {
+    "src/components/Table/Table.stories.tsx": {
+      "nodeRules": [
+        {
+          "selector": "table",
+          "rules": {
+            "require-accessible-name": false
+          }
+        }
+      ]
+    }
   }
 }

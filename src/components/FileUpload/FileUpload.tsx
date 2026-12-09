@@ -58,7 +58,6 @@ export const FileUploadDropArea = (props: FileUploadDropAreaProps) => {
       className={`
         group/drop-area
         rounded-8 p-8 border border-solid-gray-536 bg-solid-gray-50
-        group-data-[has-error=true]/file-upload:border-error-1
         data-[dragover=true]:outline data-[dragover=true]:outline-4 data-[dragover=true]:outline-success-1 data-[dragover=true]:-outline-offset-4 data-[dragover=true]:bg-green-50
         ${className ?? ''}
       `}

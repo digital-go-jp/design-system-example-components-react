@@ -39,7 +39,7 @@ export const useFileState = (options: UseFileStateOptions = {}) => {
   const maxFileSizeBytes = maxFileSize ? parseSize(maxFileSize) : null;
   const maxTotalSizeBytes = maxTotalSize ? parseSize(maxTotalSize) : null;
   const totalSize = files.reduce((sum, f) => sum + f.size, 0);
-  const hasError = errors.length > 0;
+  const hasError = errors.length > 0 || files.some((file) => (file.errors?.length ?? 0) > 0);
   const isMultiple = maxFiles > 1;
 
   // VoiceOver + Safari でaria-describedbyのキャッシュ問題を回避するためのキー

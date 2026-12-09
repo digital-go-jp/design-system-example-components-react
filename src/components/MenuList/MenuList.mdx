@@ -1,0 +1,86 @@
+import { Canvas, Controls, Description, Meta, Stories, Subtitle, Title, Unstyled } from '@storybook/addon-docs/blocks';
+import * as MenuListStories from './MenuList.stories';
+
+<Meta of={MenuListStories} />
+
+<Unstyled>
+<div className='prose'>
+
+<Title />
+<Subtitle />
+<Description />
+<Canvas of={MenuListStories.Playground} withToolbar />
+<Controls of={MenuListStories.Playground} />
+<Stories includePrimary={false} />
+
+## 仕様
+
+### コンポーネント構成
+
+- `MenuList`: 外郭の `div`。タイトルとリストをまとめる領域。
+- `MenuListTitle`: カテゴリーの見出し。文書構造に合わせた見出しレベルを指定。
+- `MenuListItems`: 内側の `ul`。子メニューにも使用。
+- `MenuListItem`: `li`。
+- `MenuListItemButton`: アクション用の `button type='button'`。
+- `MenuListItemLink`: ナビゲーション用の `a`。
+- `MenuListItemLabel`: 項目のラベルを囲む `span`。リンクやボタンにホバーすると、ラベルに下線を表示。
+
+### Props
+
+すべてネイティブ要素の属性を受け取ります。`MenuList`、`MenuListItem`、`MenuListItemLabel` に独自Propsはありません。
+
+<table className='w-full'>
+  <thead><tr><th scope='col'>Props</th><th scope='col'>説明</th><th scope='col'>デフォルト</th></tr></thead>
+  <tbody>
+    <tr><td>`MenuListTitle.level`</td><td><code>'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'</code> 見出しレベル</td><td>（必須）</td></tr>
+    <tr><td>`MenuListTitle.size`</td><td><code>'regular' | 'small'</code> 見出しの余白</td><td>（必須）</td></tr>
+    <tr><td>`MenuListItems.indent`</td><td><code>number</code> 子メニューのインデント。1段ごとに1rem</td><td>未指定</td></tr>
+    <tr><td>項目の `type`</td><td><code>'standard' | 'box'</code> 角丸または矩形</td><td>（必須）</td></tr>
+    <tr><td>項目の `size`</td><td><code>'regular' | 'small'</code> 最小高44pxまたは36px</td><td>（必須）</td></tr>
+    <tr><td>項目の `current`</td><td><code>boolean</code> 現在位置の視覚表示</td><td>未指定</td></tr>
+  </tbody>
+</table>
+
+### 機能仕様
+
+`current` は視覚表示のみを制御します。現在のページには `aria-current='page'`、ステップには `aria-current='step'`、選択やチェックを持つウィジェットには用途に応じた `aria-selected` / `aria-checked` を併用してください。子メニューにcurrentがある親項目は薄くハイライトされます。
+
+子メニューの展開状態は `aria-expanded` で表します。開閉処理は含みません。
+
+`standard` のインデントは項目全体の左余白、`box` は項目内の左余白を増やします。
+
+## 使い方
+
+### 基本的な使い方・カテゴリータイトル
+
+```tsx
+import { MenuList, MenuListTitle, MenuListItems, MenuListItem, MenuListItemLink, MenuListItemLabel } from './MenuList';
+
+<MenuList>
+  <MenuListTitle level='h2' size='regular'>カテゴリー</MenuListTitle>
+  <MenuListItems>
+    <MenuListItem>
+      <MenuListItemLink href='/policy' type='standard' size='regular' current aria-current='page'>
+        <MenuListItemLabel>政策</MenuListItemLabel>
+      </MenuListItemLink>
+    </MenuListItem>
+  </MenuListItems>
+</MenuList>
+```
+
+### リストの属性と子メニュー
+
+リストの `id`、`role`、`aria-labelledby` は、`ul` を描画する `MenuListItems` に指定します。子メニューは親の `MenuListItem` 内で、親項目のボタンまたはリンクの後に配置します。1段分インデントする場合は `MenuListItems indent={1}` を使用します。
+
+### ラベルとアイコン
+
+`MenuListItemLink` または `MenuListItemButton` の中で、ラベルを `MenuListItemLabel` で囲みます。
+
+アイコンは生SVGとして配置し、先頭には `shrink-0`、ラベル末尾には `inline-block align-[-0.15em]`、項目末尾には `mt-0.5 -mr-1 ml-auto shrink-0` を指定します。展開アイコンには `group-aria-expanded/menu-list-item:rotate-180` を追加してください。外部リンクアイコンには用途を説明するアクセシブルな名前を付けます。
+
+## 参考情報
+
+- [メニューリスト｜デジタル庁デザインシステム](https://design.digital.go.jp/dads/components/menu-list/)
+
+</div>
+</Unstyled>

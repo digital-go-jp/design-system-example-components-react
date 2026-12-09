@@ -1,0 +1,91 @@
+import { Canvas, Controls, Description, Meta, Stories, Subtitle, Title, Unstyled } from '@storybook/addon-docs/blocks';
+import * as MenuListBoxStories from './MenuListBox.stories';
+
+<Meta of={MenuListBoxStories} />
+
+<Unstyled>
+<div className='prose'>
+
+<Title />
+<Subtitle />
+<Description />
+<Canvas of={MenuListBoxStories.Playground} withToolbar />
+<Controls of={MenuListBoxStories.Playground} />
+<Stories includePrimary={false} />
+
+## 仕様
+
+### コンポーネント構成
+
+- `MenuListBox`: ルートの `div`。
+- `MenuListBoxOpener`: 起点の `button`。シェブロンと `aria-haspopup='menu'` を内蔵。
+- `MenuListBoxPopup`: ポップアップの `div`。`isOpen` で条件レンダー。
+- `useMenuListBox`: 開閉・キーボード・フォーカス管理。`rootProps` / `openerProps` / `popupProps` を各要素へ展開。
+
+### Props
+
+ルートとポップアップには独自Propsはありません。ネイティブdiv属性を受け取ります。
+
+<table className='w-full'>
+  <thead><tr><th scope='col'>Props</th><th scope='col'>説明</th><th scope='col'>デフォルト</th></tr></thead>
+  <tbody>
+    <tr><td>`size`</td><td><code>'sm' | 'md'</code> 起点の最小高36px・44px</td><td>（必須）</td></tr>
+    <tr><td>`buttonStyle`</td><td><code>'text' | 'outlined' | 'filled'</code> 起点の表示形式</td><td>（必須）</td></tr>
+    <tr><td>`fontWeight`</td><td><code>'normal' | 'bold'</code> 起点の文字の太さ</td><td><code>'normal'</code></td></tr>
+    <tr><td>`onMenuItemSelect`</td><td><code>{'(detail: { selectedValue: string; selectedIndex: number }) => void'}</code> フックの選択コールバック。data-valueまたは項目テキストとインデックスを通知</td><td>未指定</td></tr>
+  </tbody>
+</table>
+
+### キーボード操作
+
+- 起点のEnter／Space: 開閉し、展開時に先頭項目へフォーカス。
+- 起点の↓／↑: 展開し、先頭／末尾項目へフォーカス。
+- 項目の↓／↑: 次／前へ移動。端では停止。
+- Home／End: 先頭／末尾へ移動。
+- Enter／Space／クリック: 項目選択を通知し、閉じて起点へフォーカスを戻す。
+- Escape: 閉じて起点へフォーカスを戻す。
+- Tabで外部へ移動、外部クリック: 閉じる。
+
+### アクセシビリティ属性
+
+起点には `id` と `aria-controls`、内側の `MenuListItems` には `id` / `role='menu'` / `aria-labelledby` を指定します。項目は `role='menuitem'` / `tabIndex={-1}`、liは `role='presentation'`。`aria-expanded` はフックのopenerPropsで同期されます。
+
+## 使い方
+
+### 基本的な使い方
+
+```tsx
+import { useId } from 'react';
+import { MenuList, MenuListItems, MenuListItem, MenuListItemButton, MenuListItemLabel } from '../MenuList';
+import { MenuListBox, MenuListBoxOpener, MenuListBoxPopup, useMenuListBox } from './';
+
+function Example() {
+  const openerId = useId();
+  const menuId = useId();
+  const { isOpen, rootProps, openerProps, popupProps } = useMenuListBox();
+  return (
+    <MenuListBox {...rootProps}>
+      <MenuListBoxOpener {...openerProps} id={openerId} aria-controls={menuId} size='sm' buttonStyle='text'>メニュー</MenuListBoxOpener>
+      {isOpen && <MenuListBoxPopup {...popupProps}>
+        <MenuList><MenuListItems id={menuId} role='menu' aria-labelledby={openerId}>
+          <MenuListItem role='presentation'>
+            <MenuListItemButton type='box' size='regular' role='menuitem' tabIndex={-1}>
+              <MenuListItemLabel>メニュー項目</MenuListItemLabel>
+            </MenuListItemButton>
+          </MenuListItem>
+        </MenuListItems></MenuList>
+      </MenuListBoxPopup>}
+    </MenuListBox>
+  );
+}
+```
+
+起点のフロントアイコンはchildrenに生SVGで配置し、`shrink-0 w-5 h-5` など必要なクラスを付けます。
+
+## 参考情報
+
+- [メニューリストボックス｜デジタル庁デザインシステム](https://design.digital.go.jp/dads/components/menu-list-box/)
+- [WAI-ARIA APG Menu Button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)
+
+</div>
+</Unstyled>

@@ -1,0 +1,60 @@
+import { Canvas, Controls, Description, Meta, Stories, Subtitle, Title, Unstyled } from '@storybook/addon-docs/blocks';
+import * as HorizontalMenuStories from './HorizontalMenu.stories';
+
+<Meta of={HorizontalMenuStories} />
+
+<Unstyled>
+<div className='prose'>
+
+<Title />
+<Subtitle />
+<Description />
+<Canvas of={HorizontalMenuStories.Playground} withToolbar />
+<Controls of={HorizontalMenuStories.Playground} />
+<Stories includePrimary={false} />
+
+## 仕様
+
+### コンポーネント構成
+
+- `HorizontalMenu`: 下境界線を持つ水平並びの `ul`。
+- `HorizontalMenuItem`: 項目の `li`。
+- `HorizontalMenuItemLink`: ナビゲーション用の `a`。
+- `HorizontalMenuItemButton`: サブメニュー展開用の `button type='button'`。
+
+### Props・状態
+
+コンポーネント独自のPropsはありません。それぞれネイティブ要素の属性を受け取ります。開閉処理は利用側で実装してください。
+
+- 通常: 文字はnormal。
+- hover: グレー背景と黒の2px下ボーダー。
+- `aria-expanded={true}`: 太字と黒の2px下ボーダー。
+- `aria-current='page'` など: 太字・キーカラー・4px下ボーダー。展開／hoverと併存しても現在地表示を優先。
+- `aria-current='false'`: 現在地表示なし。
+
+## 使い方
+
+### 基本的な使い方
+
+```tsx
+import { HorizontalMenu, HorizontalMenuItem, HorizontalMenuItemLink } from './HorizontalMenu';
+
+<HorizontalMenu>
+  <HorizontalMenuItem>
+    <HorizontalMenuItemLink href='/policy' aria-current='page'>政策</HorizontalMenuItemLink>
+  </HorizontalMenuItem>
+</HorizontalMenu>
+```
+
+### アイコン・サブメニュー
+
+先頭の生SVGには `shrink-0 size-6`、シェブロンには `mt-1 shrink-0 size-4 group-aria-expanded/horizontal-menu-item:rotate-180` を指定します。起点の `aria-expanded` と回転を同期します。
+
+メガメニューとの組み合わせでは、各 `HorizontalMenuItem` 内でボタンの直後にPopoverパネルを置きます。開閉・位置調整には `useMegaMenu` を使用します。
+
+## 参考情報
+
+- [水平メニュー｜デジタル庁デザインシステム](https://design.digital.go.jp/dads/components/horizontal-menu/)
+
+</div>
+</Unstyled>
