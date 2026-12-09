@@ -56,7 +56,7 @@
     "@markuplint/react-spec": "^4.18.4",
     "@storybook/addon-a11y": "^10.6.9",
     "@storybook/addon-docs": "^10.6.9",
-    "@storybook/addon-links": "^10.6.9",
+    "@storybook/addon-links": "^11.0.0",
     "@storybook/addon-vitest": "^10.6.9",
     "@storybook/react-vite": "^10.6.9",
     "@tailwindcss/container-queries": "^0.1.1",
