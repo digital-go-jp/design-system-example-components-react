@@ -37,7 +37,7 @@ export const StepNavigation = (props: StepNavigationProps) => {
   return (
     <Component
       className={`
-        group/step-nav
+        group/step-nav isolate
         text-solid-gray-800 text-std-16N-170 [overflow-wrap:anywhere]
         data-[orientation=horizontal]:overflow-x-auto data-[orientation=horizontal]:pt-[calc(6/16*1rem)] data-[orientation=horizontal]:pb-[calc(6/16*1rem)]
         ${className ?? ''}
@@ -99,7 +99,8 @@ export const StepNavigationStep = ({
   return (
     <li
       className={`
-        group/step relative
+        group/step relative [--step-connector-outset:0px]
+        data-[current]:[--step-connector-outset:calc(2/16*1rem)]
         group-data-[orientation=horizontal]/step-nav:w-[calc(var(--step-width,320)/16*1rem)] group-data-[orientation=horizontal]/step-nav:min-w-[calc(var(--step-min-width,160)/16*1rem)] group-data-[orientation=horizontal]/step-nav:px-4
         group-data-[orientation=vertical]/step-nav:flex-1 group-data-[orientation=vertical]/step-nav:pb-6 group-data-[orientation=vertical]/step-nav:last:pb-0
 
@@ -115,40 +116,16 @@ export const StepNavigationStep = ({
       {...rest}
     >
       {!first && (
-        <>
-          <span
-            aria-hidden='true'
-            className='
-              hidden absolute -z-10 top-[calc(var(--step-number-size)/2+var(--step-number-margin))] right-1/2 w-1/2 border-b border-current
-              group-data-[orientation=horizontal]/step-nav:block
-            '
-          />
-          <span
-            aria-hidden='true'
-            className='
-              hidden absolute -z-10 top-0 left-[calc(var(--step-number-size)/2+var(--step-number-margin))] h-8 border-r border-current
-              group-data-[orientation=vertical]/step-nav:block
-            '
-          />
-        </>
+        <span
+          aria-hidden='true'
+          className='hidden absolute -z-10 top-0 left-[calc(var(--step-number-size)/2+var(--step-number-margin))] h-[max(0px,var(--step-number-margin)-var(--step-connector-outset))] border-r border-current group-data-[orientation=vertical]/step-nav:block'
+        />
       )}
       {!last && (
-        <>
-          <span
-            aria-hidden='true'
-            className='
-              hidden absolute -z-10 top-[calc(var(--step-number-size)/2+var(--step-number-margin))] left-1/2 w-1/2 border-b border-current
-              group-data-[orientation=horizontal]/step-nav:block
-            '
-          />
-          <span
-            aria-hidden='true'
-            className='
-              hidden absolute -z-10 bottom-0 left-[calc(var(--step-number-size)/2+var(--step-number-margin))] h-[calc(100%-32/16*1rem)] border-r border-current
-              group-data-[orientation=vertical]/step-nav:block
-            '
-          />
-        </>
+        <span
+          aria-hidden='true'
+          className='hidden absolute -z-10 bottom-0 left-[calc(var(--step-number-size)/2+var(--step-number-margin))] top-[calc(var(--step-number-size)+var(--step-number-margin)+var(--step-connector-outset))] border-r border-current group-data-[orientation=vertical]/step-nav:block'
+        />
       )}
       {children}
     </li>
@@ -172,7 +149,11 @@ export const StepNavigationStepHeader = (props: StepNavigationStepHeaderProps) =
     focus-visible:[outline:0] focus-visible:shadow-none
     data-[interactive]:underline data-[interactive]:decoration-[calc(1/16*1rem)] data-[interactive]:underline-offset-[calc(3/16*1rem)]
     data-[interactive]:hover:decoration-[calc(3/16*1rem)] data-[interactive]:hover:cursor-pointer
-    group-data-[orientation=horizontal]/step-nav:w-full group-data-[orientation=horizontal]/step-nav:text-center
+    group-data-[orientation=horizontal]/step-nav:relative group-data-[orientation=horizontal]/step-nav:grid group-data-[orientation=horizontal]/step-nav:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] group-data-[orientation=horizontal]/step-nav:w-full group-data-[orientation=horizontal]/step-nav:text-center
+    before:hidden before:absolute before:-z-10 before:top-[calc(50%-0.5px)] before:col-[1/2] before:row-[1/2] before:border-b before:border-current before:-left-4 before:right-[calc(var(--step-connector-outset)-var(--step-number-margin))]
+    after:hidden after:absolute after:-z-10 after:top-[calc(50%-0.5px)] after:col-[3/4] after:row-[1/2] after:border-b after:border-current after:-right-4 after:left-[calc(var(--step-connector-outset)-var(--step-number-margin))]
+    group-data-[orientation=horizontal]/step-nav:group-[&:not([data-first])]/step:before:block
+    group-data-[orientation=horizontal]/step-nav:group-[&:not([data-last])]/step:after:block
     group-data-[orientation=vertical]/step-nav:relative group-data-[orientation=vertical]/step-nav:flex group-data-[orientation=vertical]/step-nav:items-baseline group-data-[orientation=vertical]/step-nav:gap-x-4 group-data-[orientation=vertical]/step-nav:text-left
     ${className ?? ''}
   `;
@@ -227,8 +208,8 @@ export const StepNavigationNumber = ({
         h-[var(--step-number-size)] min-w-[var(--step-number-size)] m-[var(--step-number-margin)] [border-width:var(--step-number-border-width)] text-std-20B-150
         group-data-[size=small]/step-nav:text-[calc(16/16*1rem)]
 
-        group-data-[orientation=horizontal]/step-nav:mx-auto
-        group-data-[orientation=vertical]/step-nav:shrink-0
+        group-data-[orientation=horizontal]/step-nav:col-start-2 group-data-[orientation=horizontal]/step-nav:row-start-1
+        group-data-[orientation=vertical]/step-nav:shrink-0 group-data-[orientation=vertical]/step-nav:self-start
 
         group-data-[state=reached]/step:bg-solid-gray-800 group-data-[state=reached]/step:text-white group-data-[state=reached]/step:border-solid-gray-800
         group-data-[state=done]/step:bg-solid-gray-50 group-data-[state=completed-2]/step:bg-solid-gray-50
@@ -238,20 +219,20 @@ export const StepNavigationNumber = ({
 
         forced-colors:group-data-[state=reached]/step:bg-[CanvasText]
         forced-colors:group-data-[state=reached]/step:text-[Canvas]
+        forced-colors:group-data-[state=reached]/step:border-[CanvasText]
+        forced-colors:group-data-[state=reached]/step:!outline-[CanvasText]
         forced-colors:group-data-[state=reached]/step:[forced-color-adjust:none]
 
         group-data-[current]/step:outline group-data-[current]/step:outline-solid-gray-800
         group-data-[current]/step:outline-offset-[calc(2/16*1rem)]
-        group-data-[current]/step:shadow-[0_0_0_calc(2/16*1rem)_white]
         group-data-[current]/step:[outline-width:var(--step-outline-width)]
 
-        [[data-interactive]:hover_&]:outline [[data-interactive]:hover_&]:[outline-width:1px]
+        group-[&:not([data-current],[data-state=skipped])]/step:[[data-interactive]:hover_&]:outline group-[&:not([data-current],[data-state=skipped])]/step:[[data-interactive]:hover_&]:[outline-width:1px]
         group-data-[state=reached]/step:[[data-interactive]:hover_&]:outline-solid-gray-800
-        group-data-[state=skipped]/step:[[data-interactive]:hover_&]:outline-none
         group-data-[state=skipped]/step:[[data-interactive]:hover_&]:border-2
 
         group-focus-visible/step-header:!outline group-focus-visible/step-header:![outline-width:calc(4/16*1rem)]
-        group-focus-visible/step-header:!outline-black
+        group-focus-visible/step-header:!outline-black forced-colors:group-focus-visible/step-header:!outline-[CanvasText]
         group-focus-visible/step-header:!outline-offset-[calc(2/16*1rem)]
         group-focus-visible/step-header:!ring-[calc(2/16*1rem)] group-focus-visible/step-header:!ring-yellow-300
 
@@ -380,7 +361,7 @@ export const StepNavigationTitle = ({ children, className, ...rest }: StepNaviga
         block font-bold [text-decoration-thickness:inherit]
         text-std-18B-160
         group-data-[size=small]/step-nav:text-dns-16B-130
-        group-data-[orientation=horizontal]/step-nav:mt-[var(--step-title-margin)]
+        group-data-[orientation=horizontal]/step-nav:col-span-full group-data-[orientation=horizontal]/step-nav:mt-[var(--step-title-margin)]
         group-data-[orientation=vertical]/step-nav:py-[calc(var(--step-number-size)/2+var(--step-number-margin)-0.875rem)]
         ${className ?? ''}
       `}
