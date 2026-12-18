@@ -27,6 +27,7 @@ export const StepNavigation = (props: StepNavigationProps) => {
     ...style,
     ['--step-number-size' as string]: size === 'normal' ? 'calc(44/16*1rem)' : 'calc(32/16*1rem)',
     ['--step-number-margin' as string]: size === 'normal' ? 'calc(4/16*1rem)' : 'calc(3/16*1rem)',
+    ['--step-number-border-width' as string]: size === 'normal' ? '2px' : '1px',
     ['--step-outline-width' as string]: size === 'normal' ? 'calc(2/16*1rem)' : 'calc(1/16*1rem)',
     ['--step-title-margin' as string]: size === 'normal' ? 'calc(24/16*1rem)' : 'calc(20/16*1rem)',
     ['--step-description-margin' as string]:
@@ -71,7 +72,14 @@ export const StepNavigationList = ({ children, className, ...rest }: StepNavigat
 
 // --- StepNavigationStep ---
 
-export type StepNavigationStepState = 'reached' | 'completed' | 'editing' | 'error' | 'skipped';
+export type StepNavigationStepState =
+  | 'reached'
+  | 'done'
+  | 'completed-1'
+  | 'completed-2'
+  | 'editing'
+  | 'error'
+  | 'skipped';
 
 export type StepNavigationStepProps = ComponentProps<'li'> & {
   state?: StepNavigationStepState;
@@ -100,7 +108,9 @@ export const StepNavigationStep = ({
       data-state={state}
       data-first={first ? '' : undefined}
       data-last={last ? '' : undefined}
-      data-current={ariaCurrent != null && ariaCurrent !== false && ariaCurrent !== 'false' ? '' : undefined}
+      data-current={
+        ariaCurrent != null && ariaCurrent !== false && ariaCurrent !== 'false' ? '' : undefined
+      }
       aria-current={ariaCurrent}
       {...rest}
     >
@@ -159,7 +169,7 @@ export const StepNavigationStepHeader = (props: StepNavigationStepHeaderProps) =
 
   const classNames = `
     group/step-header block text-pretty
-    focus-visible:outline-none focus-visible:shadow-none
+    focus-visible:[outline:0] focus-visible:shadow-none
     data-[interactive]:underline data-[interactive]:decoration-[calc(1/16*1rem)] data-[interactive]:underline-offset-[calc(3/16*1rem)]
     data-[interactive]:hover:decoration-[calc(3/16*1rem)] data-[interactive]:hover:cursor-pointer
     group-data-[orientation=horizontal]/step-nav:w-full group-data-[orientation=horizontal]/step-nav:text-center
@@ -214,14 +224,15 @@ export const StepNavigationNumber = ({
         [text-decoration:inherit] [text-decoration-thickness:inherit]
         px-[calc(2/16*1rem)] pb-[calc(2/16*1rem)]
 
-        h-[var(--step-number-size)] min-w-[var(--step-number-size)] m-[var(--step-number-margin)] border-2 text-std-20B-150
-        group-data-[size=small]/step-nav:border group-data-[size=small]/step-nav:text-[calc(16/16*1rem)]
+        h-[var(--step-number-size)] min-w-[var(--step-number-size)] m-[var(--step-number-margin)] [border-width:var(--step-number-border-width)] text-std-20B-150
+        group-data-[size=small]/step-nav:text-[calc(16/16*1rem)]
 
         group-data-[orientation=horizontal]/step-nav:mx-auto
         group-data-[orientation=vertical]/step-nav:shrink-0
 
         group-data-[state=reached]/step:bg-solid-gray-800 group-data-[state=reached]/step:text-white group-data-[state=reached]/step:border-solid-gray-800
-        group-data-[state=completed]/step:bg-solid-gray-50
+        group-data-[state=done]/step:bg-solid-gray-50 group-data-[state=completed-2]/step:bg-solid-gray-50
+        group-data-[state=completed-1]/step:bg-green-50 group-data-[state=completed-1]/step:text-success-2
         group-data-[state=error]/step:text-error-1
         group-data-[state=skipped]/step:border-dashed group-data-[state=skipped]/step:border
 
@@ -255,13 +266,28 @@ export const StepNavigationNumber = ({
 
 // --- StepNavigationStateIndicator ---
 
-const CompletedIcon = () => (
-  <svg width='24' height='24' viewBox='0 0 24 24' aria-hidden={true}>
-    <circle cx='12' cy='12' r='12' fill='#666' className='forced-colors:fill-[CanvasText]' />
+const CheckIcon = ({ ring, success }: { ring: boolean; success: boolean }) => (
+  <svg
+    width='24'
+    height='24'
+    viewBox='0 0 24 24'
+    aria-hidden={true}
+    data-success={success ? '' : undefined}
+    className='text-white fill-solid-gray-800 data-[success]:fill-success-2 forced-colors:[forced-color-adjust:none] forced-colors:text-[Canvas] forced-colors:fill-[CanvasText] forced-colors:data-[success]:text-[HighlightText] forced-colors:data-[success]:fill-[Highlight]'
+  >
+    <circle cx='12' cy='12' r='12' />
+    <circle
+      cx='12'
+      cy='12'
+      r='10.25'
+      fill='none'
+      stroke={ring ? 'currentColor' : 'none'}
+      strokeWidth='1.5'
+    />
     <path
       d='M10 17.5 19.8 8l-1.5-1.5-8.1 8-4.1-4L4.5 12l5.6 5.5Z'
-      fill='#fff'
-      className='forced-colors:fill-[Canvas]'
+      fill='currentColor'
+      transform={ring ? 'translate(1.8 1.8) scale(.85)' : undefined}
     />
   </svg>
 );
@@ -288,8 +314,8 @@ const ErrorIcon = () => (
 
 const stateIconClassName = `
   absolute rounded-full bg-white
-  top-[calc(-10/16*1rem)] left-[calc(50%+6/16*1rem)]
-  group-data-[size=small]/step-nav:top-[calc(-9/16*1rem)] group-data-[size=small]/step-nav:left-[calc(50%+4/16*1rem)]
+  top-[calc(-8/16*1rem-var(--step-number-border-width))] left-[calc(50%+6/16*1rem)]
+  group-data-[size=small]/step-nav:left-[calc(50%+4/16*1rem)]
   [&>svg]:block [&>svg]:max-w-none
   group-data-[size=small]/step-nav:[&_svg]:w-5 group-data-[size=small]/step-nav:[&_svg]:h-5
 `;
@@ -311,12 +337,12 @@ export const StepNavigationStateIndicator = ({
 }: StepNavigationStateIndicatorProps) => {
   return (
     <span className={className ?? ''} {...rest}>
-      {state === 'completed' && (
+      {(state === 'done' || state === 'completed-1' || state === 'completed-2') && (
         <>
           <span className={stateIconClassName}>
-            <CompletedIcon />
+            <CheckIcon ring={state !== 'done'} success={state === 'completed-1'} />
           </span>
-          <span className='sr-only'>完了</span>
+          <span className='sr-only'>{state === 'done' ? '済み' : '完了'}</span>
         </>
       )}
 

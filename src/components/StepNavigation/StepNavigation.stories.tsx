@@ -21,6 +21,7 @@ const meta = {
 export default meta;
 
 interface PlaygroundSingleArgs {
+  size: 'normal' | 'small';
   interaction: 'none' | 'link' | 'button';
   first: boolean;
   last: boolean;
@@ -34,7 +35,7 @@ export const PlaygroundSingle: StoryObj<PlaygroundSingleArgs> = {
   name: 'Playground (Single)',
   parameters: {
     controls: {
-      include: ['interaction', 'first', 'last', 'current', 'state', 'title', 'description'],
+      include: ['size', 'interaction', 'first', 'last', 'current', 'state', 'title', 'description'],
     },
   },
   render: (args) => {
@@ -59,7 +60,7 @@ export const PlaygroundSingle: StoryObj<PlaygroundSingleArgs> = {
       <StepNavigation
         asChild={isNav}
         orientation='horizontal'
-        size='normal'
+        size={args.size}
         style={{ '--step-min-width': '200' } as React.CSSProperties}
       >
         {isNav ? (
@@ -105,6 +106,7 @@ export const PlaygroundSingle: StoryObj<PlaygroundSingleArgs> = {
     );
   },
   argTypes: {
+    size: { control: 'radio', options: ['normal', 'small'] },
     interaction: {
       control: 'radio',
       options: ['none', 'link', 'button'],
@@ -114,12 +116,22 @@ export const PlaygroundSingle: StoryObj<PlaygroundSingleArgs> = {
     current: { control: 'boolean' },
     state: {
       control: 'radio',
-      options: ['default', 'reached', 'completed', 'editing', 'error', 'skipped'],
+      options: [
+        'default',
+        'reached',
+        'done',
+        'completed-1',
+        'completed-2',
+        'editing',
+        'error',
+        'skipped',
+      ],
     },
     title: { control: 'text' },
     description: { control: 'text' },
   },
   args: {
+    size: 'normal',
     interaction: 'none',
     first: false,
     last: false,

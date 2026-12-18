@@ -21,7 +21,7 @@
 | `StepNavigationStep` | `li` | `data-state`, `data-first`, `data-last`, `aria-current` を持つ |
 | `StepNavigationStepHeader` | `span`（`asChild` で `a`/`button` に切り替え可） | sr-only「ステップ」テキストを自動挿入。`asChild={true}` のとき `data-interactive` を自動付与 |
 | `StepNavigationNumber` | `span` | 番号の丸。状態・サイズに応じたスタイルを持つ |
-| `StepNavigationStateIndicator` | `span` | 完了/編集中/エラーの状態アイコン+ラベル。`state` props（`StepNavigationStep` と同じ値）に応じて表示内容を条件分岐する（アイコン・ラベルはコンポーネント内蔵で固定） |
+| `StepNavigationStateIndicator` | `span` | 済み/完了/編集中/エラーの状態アイコン+ラベル。`state` props（`StepNavigationStep` と同じ値）に応じて表示内容を条件分岐する（アイコン・ラベルはコンポーネント内蔵で固定） |
 | `StepNavigationTitle` | `span` | ステップタイトル。向き・サイズ依存のスタイルを持つ |
 | `StepNavigationDescription` | `p` | ステップ説明文。向き・サイズ依存のスタイルを持つ |
 
@@ -34,7 +34,7 @@
 - `...ComponentProps<'div'>`
 
 **`StepNavigationStep`**
-- `state?: 'reached' | 'completed' | 'editing' | 'error' | 'skipped'` — `data-state` に渡す
+- `state?: 'reached' | 'done' | 'completed-1' | 'completed-2' | 'editing' | 'error' | 'skipped'` — `data-state` に渡す
 - `first?: boolean` — `data-first` 付与
 - `last?: boolean` — `data-last` 付与
 - `...ComponentProps<'li'>`（`aria-current` は消費者が直接渡す）
@@ -53,7 +53,7 @@
 | --- | --- | --- |
 | `data-orientation` | `StepNavigation` root | `horizontal`/`vertical` の向き切り替え |
 | `data-size` | `StepNavigation` root | `normal`/`small` のサイズ切り替え |
-| `data-state` | `StepNavigationStep` | ステップ状態（`reached`, `completed`, `editing`, `error`, `skipped`） |
+| `data-state` | `StepNavigationStep` | ステップ状態（`reached`, `done`, `completed-1`, `completed-2`, `editing`, `error`, `skipped`） |
 | `data-first` | `StepNavigationStep` | 最初のステップ（上/左コネクターを非表示） |
 | `data-last` | `StepNavigationStep` | 最後のステップ（下/右コネクターを非表示） |
 | `data-interactive` | `StepNavigationStepHeader` | `asChild={true}` のとき自動付与。underline とホバー効果の CSS トリガー |
@@ -125,7 +125,7 @@ autodocs ページに記載する項目：
 | `data-interactive` 属性でホバー・underline 効果を制御 | HTML 版の `:any-link` / `:enabled` セレクターを React で再現するため。`asChild` を使うと実際の要素型が不明になるため、`asChild={true}` を proxy として使用 |
 | ステップ幅カスタム変数を `--step-width` / `--step-min-width` に改名 | HTML 版は `--_step-width` / `--_step-min-width`(`_` プレフィックス)だが、Tailwind の arbitrary value 内でアンダースコアが空白に変換されるため、アンダースコアなしの名前に変更 |
 | その他のカスタムプロパティ(`--_number-size` 等)も同様に `_` プレフィックスを外し `--step-number-size` 等に改名 | 同上の理由。値・用途は HTML 版と同一 |
-| 状態アイコン・ラベル(完了チェックマーク、編集中鉛筆、エラー三角、「編集中」「エラー」ラベル)をコンポーネント内蔵の `StepNavigationStateIndicator` として提供 | 状態は `reached`/`completed`/`editing`/`error`/`skipped` の固定5種類で、アイコン・ラベルも常に同じものしか使わないため、消費者が都度アイコンを用意・出し分けする必要がない。`state` props(`StepNavigationStep` と同じ値)に応じてコンポーネント内部で条件分岐し、該当する状態のときだけアイコン・ラベル・sr-onlyテキストを描画する |
+| 状態アイコン・ラベル(済み・完了のチェックマーク、編集中鉛筆、エラー三角、「済み」「完了」「編集中」「エラー」ラベル)をコンポーネント内蔵の `StepNavigationStateIndicator` として提供 | 状態は `reached`/`done`/`completed-1`/`completed-2`/`editing`/`error`/`skipped` の固定7種類で、アイコン・ラベルも常に同じものしか使わないため、消費者が都度アイコンを用意・出し分けする必要がない。`state` props(`StepNavigationStep` と同じ値)に応じてコンポーネント内部で条件分岐し、該当する状態のときだけアイコン・ラベル・sr-onlyテキストを描画する |
 | コネクターライン(接続線)を CSS 疑似要素(`::before`/`::after`)ではなく、実体の `<span>`(装飾用途のため `aria-hidden="true"` 付与)で表現 | HTML 版は `::before`/`::after` で1本ずつ(水平/垂直で位置指定を出し分け)実装しているが、React 版で同じ構成を Tailwind の `before:`/`after:` variant + `group-data-[orientation=...]` の組み合わせで再現すると、1つの疑似要素に対して水平・垂直それぞれの位置指定クラスを大量に付与する必要があり、クラス名が膨らみ可読性が下がる。`<span>` を向きごとに用意し `hidden`/`block` で出し分けることで、各 `span` のクラス名をシンプルに保てるため、意図的にこの実装を採用している |
 | `aria-current="false"` のときは `data-current` を付与しない(HTML 版 CSS の `[aria-current]` は値を問わず属性の存在のみで判定) | 実運用では `aria-current` は現在のステップにのみ `"true"` を設定する想定であり(本コンポーネントのドキュメント・Story も同様)、`"false"` を明示的に current 表示するのは意味的に不適切なため、値を判定してから `data-current` を付与するようにしている |
 | `StepNavigationStepHeader` の `asChild` で、子要素が `disabled` な `<button>` の場合は `data-interactive` を付与しない | HTML 版 CSS は `:enabled` セレクターで無効化されたフォームコントロールにはホバー・下線効果を適用しない。React 版でも同じ挙動を再現するため、`asChild` の子要素の `disabled` プロパティを見て `data-interactive` の付与を制御している |
