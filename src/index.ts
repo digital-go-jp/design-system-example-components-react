@@ -6,6 +6,7 @@ export * from './components/Card';
 export * from './components/Carousel';
 export * from './components/Checkbox';
 export * from './components/ChipLabel';
+export * from './components/ComboboxSelect';
 export * from './components/DatePicker';
 export * from './components/Disclosure';
 export * from './components/Divider';

@@ -1,0 +1,498 @@
+import {
+  Canvas,
+  Controls,
+  Description,
+  Meta,
+  Stories,
+  Subtitle,
+  Title,
+  Unstyled,
+} from '@storybook/addon-docs/blocks';
+import * as ComboboxSelectStories from './ComboboxSelect.stories';
+
+<Meta of={ComboboxSelectStories} />
+
+<Unstyled>
+<div className='prose'>
+
+<Title />
+<Subtitle />
+<Description />
+<Canvas of={ComboboxSelectStories.Playground} withToolbar />
+<Controls of={ComboboxSelectStories.Playground} />
+<Stories includePrimary={false} />
+
+## 仕様
+
+### コンポーネント構成
+
+- `ComboboxSelectField`：コンボボックス（選択支援）の完成形
+- `useComboboxSelect`：選択状態や操作を管理するフック
+- 部品（構成を変えたい場合に使う）
+  - `ComboboxSelect`：選択フィールド全体のコンテナ
+  - `ComboboxSelectTrigger`：選択パネルを開くトリガーボタン
+  - `ComboboxSelectPicker`：選択パネル
+  - `ComboboxSelectSearch`：候補の検索欄
+  - `ComboboxSelectClearButton`：任意の「選択解除」ボタン
+  - `ComboboxSelectSortButton`：任意の「並び替え」ボタン
+  - `ComboboxSelectSelectionFilter`：任意の「選択済みのみ表示」チェックボックス
+  - `ComboboxSelectListbox`：候補の一覧
+  - `ComboboxSelectGroupLabel`：候補グループの見出し
+  - `ComboboxSelectOption`：一覧内の選択候補
+  - `ComboboxSelectNoResults`：候補がないことを示すメッセージ
+
+### Props
+
+#### `ComboboxSelectField`
+
+トリガーボタンと選択パネルで構成されるコンボボックス（選択支援）の完成形です。特別な事情がなければ `ComboboxSelectField` を使用してください。
+
+`useComboboxSelect` の引数（後述）をすべて props として受け取ります。ほかに次の props があります。
+
+<table className='w-full'>
+  <thead>
+    <tr>
+      <th scope='col' className='whitespace-nowrap'>Props</th>
+      <th scope='col'>説明</th>
+      <th scope='col' className='whitespace-nowrap'>デフォルト</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td className='whitespace-nowrap'><code>width</code></td>
+      <td>
+        <div><code>string</code></div>
+        ルートの <code>ComboboxSelect</code> に渡す幅
+      </td>
+      <td>未指定</td>
+    </tr>
+    <tr>
+      <td className='whitespace-nowrap'><code>triggerProps</code></td>
+      <td>
+        <div><code>ComboboxSelectTriggerProps</code></div>
+        <code>placeholder</code> など、トリガーのボタンに渡す props
+      </td>
+      <td>未指定</td>
+    </tr>
+  </tbody>
+</table>
+
+#### `ComboboxSelect`
+
+<table className='w-full'>
+  <thead>
+    <tr>
+      <th scope='col' className='whitespace-nowrap'>Props</th>
+      <th scope='col'>説明</th>
+      <th scope='col' className='whitespace-nowrap'>デフォルト</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td className='whitespace-nowrap'><code>width</code></td>
+      <td>
+        <div><code>string</code></div>
+        ルート要素の CSS の幅（例: <code>'27.5rem'</code>、<code>'100%'</code>）。<code>style.width</code> より優先される
+      </td>
+      <td>未指定</td>
+    </tr>
+  </tbody>
+</table>
+
+#### `ComboboxSelectTrigger`
+
+<table className='w-full'>
+  <thead>
+    <tr>
+      <th scope='col' className='whitespace-nowrap'>Props</th>
+      <th scope='col'>説明</th>
+      <th scope='col' className='whitespace-nowrap'>デフォルト</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td className='whitespace-nowrap'><code>placeholder</code></td>
+      <td>
+        <div><code>ReactNode</code></div>
+        未選択時に表示するラベル
+      </td>
+      <td><code>'選択してください'</code></td>
+    </tr>
+  </tbody>
+</table>
+
+#### `ComboboxSelectOption`
+
+<table className='w-full'>
+  <thead>
+    <tr>
+      <th scope='col' className='whitespace-nowrap'>Props</th>
+      <th scope='col'>説明</th>
+      <th scope='col' className='whitespace-nowrap'>デフォルト</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td className='whitespace-nowrap'><code>subLabel</code></td>
+      <td>
+        <div><code>ReactNode</code></div>
+        候補名の後に表示する補足ラベル
+      </td>
+      <td>未指定</td>
+    </tr>
+  </tbody>
+</table>
+
+#### `ComboboxSelectGroupLabel`
+
+<table className='w-full'>
+  <thead>
+    <tr>
+      <th scope='col' className='whitespace-nowrap'>Props</th>
+      <th scope='col'>説明</th>
+      <th scope='col' className='whitespace-nowrap'>デフォルト</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td className='whitespace-nowrap'><code>disabled</code></td>
+      <td>
+        <div><code>boolean</code></div>
+        グループの見出しを無効状態の見た目で表示する
+      </td>
+      <td>未指定</td>
+    </tr>
+  </tbody>
+</table>
+
+#### `useComboboxSelect` の引数
+
+<table className='w-full'>
+  <thead>
+    <tr>
+      <th scope='col' className='whitespace-nowrap'>引数</th>
+      <th scope='col'>説明</th>
+      <th scope='col' className='whitespace-nowrap'>デフォルト</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td className='whitespace-nowrap'><code>options</code></td>
+      <td>
+        <div><code>{'({ value, label, subLabel?, sortKey?, disabled? } | { group, disabled?, items })[]'}</code></div>
+        候補とグループ。レンダーごとに渡す。<code>value</code> はグループをまたいで一意にする
+      </td>
+      <td>（必須）</td>
+    </tr>
+    <tr>
+      <td className='whitespace-nowrap'><code>multiple</code></td>
+      <td>
+        <div><code>boolean</code></div>
+        複数選択にする
+      </td>
+      <td><code>false</code></td>
+    </tr>
+    <tr>
+      <td className='whitespace-nowrap'><code>value</code><br /><code>defaultValue</code></td>
+      <td>
+        <div><code>string | null</code>（複数選択では <code>string[]</code>）</div>
+        制御・非制御の選択値
+      </td>
+      <td><code>null</code> / <code>[]</code></td>
+    </tr>
+    <tr>
+      <td className='whitespace-nowrap'><code>onValueChange</code></td>
+      <td>
+        <div><code>{'(value: string | null) => void'}</code>（複数選択では <code>{'(value: string[]) => void'}</code>）</div>
+        ユーザーの選択・解除によって値が変わったときに通知する
+      </td>
+      <td>未指定</td>
+    </tr>
+    <tr>
+      <td className='whitespace-nowrap'><code>id</code></td>
+      <td>
+        <div><code>string</code></div>
+        トリガーの <code>id</code>。ラベルの <code>htmlFor</code> に同じ値を指定する。<code>ComboboxSelectField</code> でラベルと関連付ける場合は <code>id</code> の指定が必要
+      </td>
+      <td>自動生成（<code>useComboboxSelect</code> では <code>triggerProps.id</code> で取得できる）</td>
+    </tr>
+    <tr>
+      <td className='whitespace-nowrap'><code>disabled</code></td>
+      <td>
+        <div><code>boolean</code></div>
+        トリガーを無効にする。開いているときに有効にするとパネルを閉じる
+      </td>
+      <td><code>false</code></td>
+    </tr>
+    <tr>
+      <td className='whitespace-nowrap'><code>required</code></td>
+      <td>
+        <div><code>boolean</code></div>
+        トリガーに <code>aria-required="true"</code> を付け、選択が必須であることを支援技術に伝える。HTML フォームの制約検証は行わない
+      </td>
+      <td><code>false</code></td>
+    </tr>
+    <tr>
+      <td className='whitespace-nowrap'><code>invalid</code></td>
+      <td>
+        <div><code>boolean</code></div>
+        トリガーの <code>aria-invalid</code> とエラー表示
+      </td>
+      <td><code>false</code></td>
+    </tr>
+    <tr>
+      <td className='whitespace-nowrap'><code>blockSize</code></td>
+      <td>
+        <div><code>'sm' | 'md' | 'lg'</code></div>
+        トリガー・検索欄・候補の大きさ
+      </td>
+      <td><code>'md'</code></td>
+    </tr>
+    <tr>
+      <td className='whitespace-nowrap'><code>clearable</code><br /><code>sortable</code><br /><code>selectionFilter</code></td>
+      <td>
+        <div><code>boolean</code></div>
+        「選択解除」「並び替え」「選択済みのみ表示」を配置するかどうか
+      </td>
+      <td><code>false</code></td>
+    </tr>
+    <tr>
+      <td className='whitespace-nowrap'><code>defaultSort</code></td>
+      <td>
+        <div><code>'none' | 'asc' | 'desc'</code></div>
+        初期の並び順。<code>sortable</code> のときだけ適用する
+      </td>
+      <td><code>'none'</code></td>
+    </tr>
+    <tr>
+      <td className='whitespace-nowrap'><code>pickerAlign</code></td>
+      <td>
+        <div><code>'start' | 'end'</code></div>
+        パネルをトリガーの左端・右端のどちらに揃えるか
+      </td>
+      <td><code>'start'</code></td>
+    </tr>
+    <tr>
+      <td className='whitespace-nowrap'><code>messages</code></td>
+      <td>
+        <div><code>Partial&lt;ComboboxSelectMessages&gt;</code></div>
+        候補なし・並び順・検索欄の説明・選択状態・件数通知の文言を上書きする
+      </td>
+      <td>未指定</td>
+    </tr>
+  </tbody>
+</table>
+
+#### `useComboboxSelect` が返す状態と候補
+
+- `value`: 現在の選択値。
+- `isOpen`: パネルが開いているかどうか。
+- `visibleOptions`: 検索・並び替え・絞り込みを適用した表示用の候補。各候補は検索の一致範囲 `match`（`{ start, end }` または `null`）を持つ。
+- `selectedOptions`: 現在の `options` に存在する選択済み候補。
+
+### 機能仕様
+
+- トリガーをクリック、または Enter／Space／↓／↑ で選択パネルを開き、検索欄にフォーカスする。開くたびに検索語は空に戻り、並び順と「選択済みのみ表示」の状態は維持する。
+- 検索は候補名と `sortKey` を対象に、大文字・小文字を区別せず部分一致で絞り込む。候補名の最初の一致箇所を `<mark>` で示す。補足ラベルは検索対象にしない。
+- 絞り込みのたびに「N件の候補」をライブリージョンで通知する。
+- 単一選択では候補を選ぶとパネルを閉じ、トリガーにフォーカスを戻す。複数選択では候補ごとに選択を切り替え、パネルは開いたままにする。
+- 「選択解除」は選択をすべて解除してパネルを閉じる。
+- 「並び替え」は未指定 → 昇順 → 降順 → 未指定の順に切り替える。比較には `sortKey`、なければ候補名を使い、日本語の照合順序（数字は数値として比較、ひらがな・カタカナを区別しない）で並べる。グループの順序は変えず、グループに属さない候補を先頭にまとめる。未指定に戻すと元の順序に戻る。
+- 「選択済みのみ表示」で選択を外しても、その候補は次に検索語の変更などで絞り込みを適用するまで表示を続ける。
+- グループ見出しは候補が1件も表示されないときは表示しない。グループを無効にすると、その中の候補はすべて選択できない。
+- 選択値に対応する候補が `options` から消えても値は保持し、トリガーには現在の候補に存在するものだけを表示する。
+- パネルを開くときは下側を優先する。下側に必要な高さがなければ上側を確認し、どちらにも足りなければ空きの大きい側に表示する。開いている間はスクロールや画面サイズの変更に追従し、展開方向を維持しながらパネルの高さを調整する。パネルの高さの上限は、トリガーと画面端の余白を含めた画面の高さ。幅と左右の位置も、画面端に余白が残るように調整する。
+- パネルには検索欄や操作ボタンに加えて候補3行分を表示できる高さを確保する。開いた直後やスクロール、画面サイズの変更で空きが足りない場合は、パネルを画面内へずらすため、トリガーと重なることがある。画面自体がその高さより小さい場合は、パネル全体をスクロールできる。候補が少ない場合は内容に合わせて縮む。
+- 日本語入力の変換中は絞り込みや候補への移動を行わず、確定時に絞り込む。
+- HTML フォームの送信・検証・リセットには対応しない。値・無効・エラー状態は React 側で扱う。
+
+### キーボード操作
+
+- トリガーの Enter／Space／↓／↑: パネルを開く。
+- 検索欄の ↓／Enter: 選択済みの候補（なければ先頭の候補）へ移動する。
+- 候補の ↓／↑: 次／前の候補へ移動する。先頭で ↑ を押すと検索欄に戻る。
+- 候補の Home／End: 先頭／末尾の候補へ移動する。
+- 候補の Enter／Space: 候補を選択する。
+- 候補で文字を入力: 検索欄に移動して文字を追加する。
+- Tab／Shift+Tab: トリガー → 検索欄 → 選択解除 → 並び替え → 選択済みのみ表示 → 候補 → トリガーの順に循環する。配置していない操作は飛ばす。
+- Escape: パネルを閉じる。
+
+## 使い方
+
+### 基本的な使い方
+
+`ComboboxSelectField` を使います。ラベルは `id` と `htmlFor` で、サポートテキストやエラーテキストは `triggerProps` の `aria-describedby` で関連付けます。
+
+```tsx
+import { useId } from 'react';
+import { FormControlLabel, Label, SupportText } from '../FormControlLabel';
+import { ComboboxSelectField } from './';
+
+const options = [
+  { value: 'hokkaido', label: '北海道', sortKey: 'ほっかいどう' },
+  { value: 'aomori', label: '青森県', sortKey: 'あおもりけん' },
+];
+
+export const PrefectureSelect = () => {
+  const id = useId();
+
+  return (
+    <FormControlLabel>
+      <Label htmlFor={id}>都道府県</Label>
+      <SupportText id={`${id}-support-text`}>サポートテキスト</SupportText>
+      <div>
+        <ComboboxSelectField
+          id={id}
+          options={options}
+          clearable
+          sortable
+          width='27.5rem'
+          triggerProps={{
+            placeholder: '都道府県を選択してください',
+            'aria-describedby': `${id}-support-text`,
+          }}
+        />
+      </div>
+    </FormControlLabel>
+  );
+};
+```
+
+### 値を管理する
+
+`value` と `onValueChange` を渡すと、利用側で選択値を管理できます。単一選択の値は `string | null` です。以下の例では、基本例と同じ `id` と `options` を使います。
+
+```tsx
+import { useState } from 'react';
+
+const [prefecture, setPrefecture] = useState<string | null>(null);
+
+<ComboboxSelectField
+  id={id}
+  options={options}
+  value={prefecture}
+  onValueChange={setPrefecture}
+/>
+```
+
+### 複数選択にする
+
+`multiple` を指定します。利用側で値を管理する場合、選択値は `string[]` です。
+
+```tsx
+<ComboboxSelectField id={id} options={options} multiple />
+```
+
+### エラー状態を表示する
+
+`invalid` を指定し、フィールドの直後にエラーテキストを置きます。`triggerProps` の `aria-describedby` にエラーテキストの `id` を指定します。サポートテキストがある場合は、その `id` も指定します。
+
+```tsx
+import { ErrorText } from '../ErrorText';
+
+<>
+  <ComboboxSelectField
+    id={id}
+    options={options}
+    required
+    invalid
+    triggerProps={{
+      'aria-describedby': `${id}-error-text ${id}-support-text`,
+    }}
+  />
+  <ErrorText id={`${id}-error-text`}>＊都道府県を選択してください。</ErrorText>
+</>
+```
+
+### 見た目や構成を変える
+
+構成を変えるときは、`ComboboxSelectField.tsx` をひな形にできます。次は、フックと部品を組み合わせて、選択解除・並び替え・選択済みフィルターを配置する例です。
+
+アクセシビリティを維持するため、編集時にも次の点を守ってください。
+
+- `combobox.rootProps`、各部品への props の展開、`combobox.getOptionProps(value)`：フォーカス制御、選択状態、ARIA の関連付けに必要です。
+- ラベルの `htmlFor` とトリガーの `id` の関連付け：フィールド名を読み上げるために必要です。
+- `clearable`・`sortable`・`selectionFilter` と操作ボタン：部品を組み合わせる場合、フックの設定だけではボタンは追加されません。検索欄の操作説明はこれらの設定から作られるため、配置するボタンと設定を一致させてください。
+- 部品内のライブリージョン、`sr-only` の状態・グループ名、`hidden` の説明文、およびそれらを参照する ID・ARIA 属性：候補件数、選択状態、操作説明の読み上げに必要です。
+- 装飾アイコンの `aria-hidden`：不要な読み上げを防ぎます。
+
+```tsx
+import { Fragment, useId } from 'react';
+import type { ComboboxSelectOptionEntry, ComboboxSelectVisibleOption } from './';
+import {
+  ComboboxSelect,
+  ComboboxSelectClearButton,
+  ComboboxSelectGroupLabel,
+  ComboboxSelectListbox,
+  ComboboxSelectNoResults,
+  ComboboxSelectOption,
+  ComboboxSelectPicker,
+  ComboboxSelectSearch,
+  ComboboxSelectSelectionFilter,
+  ComboboxSelectSortButton,
+  ComboboxSelectTrigger,
+  useComboboxSelect,
+} from './';
+
+export const CustomSelect = ({ options }: { options: readonly ComboboxSelectOptionEntry[] }) => {
+  const id = useId();
+  const combobox = useComboboxSelect({
+    id,
+    options,
+    multiple: true,
+    clearable: true,
+    sortable: true,
+    selectionFilter: true,
+  });
+
+  const renderOption = ({ value, label, subLabel }: ComboboxSelectVisibleOption) => (
+    <ComboboxSelectOption key={`option-${value}`} {...combobox.getOptionProps(value)} subLabel={subLabel}>
+      {label}
+    </ComboboxSelectOption>
+  );
+
+  return (
+    <>
+      <label htmlFor={id}>研修コース</label>
+      <ComboboxSelect {...combobox.rootProps} width='27.5rem'>
+        <ComboboxSelectTrigger {...combobox.triggerProps} />
+        <ComboboxSelectPicker {...combobox.pickerProps}>
+          <ComboboxSelectSearch {...combobox.searchProps} />
+          <div className='-mt-4 flex flex-wrap items-center gap-2 p-2'>
+            <ComboboxSelectClearButton {...combobox.clearButtonProps}>選択解除</ComboboxSelectClearButton>
+            <ComboboxSelectSortButton {...combobox.sortButtonProps}>並び替え</ComboboxSelectSortButton>
+            <ComboboxSelectSelectionFilter {...combobox.selectionFilterProps}>
+              選択済みのみ表示
+            </ComboboxSelectSelectionFilter>
+          </div>
+          <ComboboxSelectListbox {...combobox.listboxProps}>
+            {combobox.visibleOptions.map((entry) =>
+              'items' in entry ? (
+                <Fragment key={`group-${entry.group}`}>
+                  <ComboboxSelectGroupLabel disabled={entry.disabled}>
+                    {entry.group}
+                  </ComboboxSelectGroupLabel>
+                  {entry.items.map(renderOption)}
+                </Fragment>
+              ) : (
+                renderOption(entry)
+              ),
+            )}
+            {combobox.visibleOptions.length === 0 && (
+              <ComboboxSelectNoResults {...combobox.noResultsProps} />
+            )}
+          </ComboboxSelectListbox>
+        </ComboboxSelectPicker>
+      </ComboboxSelect>
+    </>
+  );
+};
+```
+
+## 参考情報
+
+- [WAI-ARIA Authoring Practices Guide: Combobox Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
+- [WAI-ARIA Authoring Practices Guide: Listbox Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/)
+
+</div>
+</Unstyled>

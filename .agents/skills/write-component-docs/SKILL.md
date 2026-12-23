@@ -28,13 +28,14 @@ Write the docs to describe the React component as it stands on its own — do no
 3. `<Canvas of={FooStories.Playground} withToolbar />` + `<Controls of={FooStories.Playground} />` (the leading interactive Story, explicitly pointed at the `Playground` story — see note below)
 4. `<Stories includePrimary={false} />` (remaining Stories)
 5. **仕様** (Spec)
-   - コンポーネント構成 — list each exported component / hook with a one-line role (skip this if there's only one exported component)
+   - コンポーネント構成 — list each exported component / hook with a one-line role (skip this if there's only one exported component). List the recommended entry point first.
    - Props — one table per exported component that has component-specific props, columns: `Props` / `説明` / `デフォルト`. If a component adds no props beyond the native element's (e.g. it's a thin wrapper over `ComponentProps<'div'>`), skip the table entirely and write a one-line paragraph instead (see Props tables below) — don't fake a row with `colSpan={3}` just to have a table.
    - 機能仕様 — variants, modes, screen-reader behavior, motion handling, and other non-obvious behavior
 6. **使い方** (Usage)
    - 基本的な使い方 — minimum working snippet
    - 〜する — recipe-style snippets for common patterns (control state, customize messages, etc.)
    - Customization sub-sections (e.g. メッセージのカスタマイズ) live as `###` inside 使い方, not as their own top-level section
+   - 基本的な使い方 shows the code consumers should copy. If editing the copied code can break accessibility, add a section on customizing it (e.g. `### 見た目や構成を変える`) that lists what must not be removed (see `component-rules` § _Designing for copy-and-paste use_).
 7. **参考情報** (References) — external links (WAI, WCAG, etc.), only when relevant
 
 Skip 仕様/使い方/参考情報 sections that don't apply. A component with a single prop and no notable behavior can be just sections 1–4 plus a short 使い方 snippet — don't pad docs with empty headings.

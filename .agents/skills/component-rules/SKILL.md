@@ -74,6 +74,21 @@ type ButtonProps = ComponentProps<'button'> & {
   - **Hook in a separate file** (e.g. `useFooAnnouncer.ts`) — imported when the consumer needs it.
   - **Util in a separate file** — pure functions, class-name helpers.
 - When you split out a hook or util, add Vitest tests. See `src/components/FileUpload/FileUpload.test.tsx` for the pattern (Story reuse via `composeStories` + `vitest-browser-react`).
+- Exception: a component that exists to wire a hook into parts may call that hook. See _Designing for copy-and-paste use_ below.
+
+### Designing for copy-and-paste use
+
+Consumers copy these files into their own codebase. They don't install them as a package. Two things follow from that:
+
+- **Customization happens by editing.** Consumers can change any style or structure in their copy, so a component doesn't need props, slots, or extra composition points just to make customization possible.
+- **Correct use must be the default.** We care most about accessibility. Design so that the obvious way to use a component is the accessible way, and so that mistakes surface early: as type errors, or as visible breakage rather than silent screen-reader breakage.
+
+Apply these when deciding a component's API:
+
+- **Keep a11y-required markup inside the component.** If leaving out an element or attribute would break screen-reader output while the UI still looks fine, the consumer should not have to write it. Examples are live regions, visually hidden descriptions, ID references, and `aria-hidden` on decorative content. The component renders it, and a hook supplies any dynamic values through the props the consumer already spreads.
+- **Use types to require what only the consumer can supply.** If a component needs an accessible name or a reference that has no sensible default, make that prop required (for example `'aria-label': string`) instead of optional.
+- **Write wiring once, not once per consumer.** When using a hook means connecting several prop bags to parts, iterating over hook data, or rendering elements conditionally, every consumer who writes that wiring gets a chance to get it wrong. In that case, provide a component that does the wiring itself, and make it the recommended entry point. It may call the hook. Keep the parts and the hook available for consumers who need a different structure. If the wiring is only a few prop getters that map one-to-one onto parts (e.g. `useTab`), leave it to the consumer. Confirm with the user before adding such a component.
+- **Docs show the code consumers should copy,** and list anything that must not be removed when editing (spread props, required names, `sr-only` / `hidden` elements).
 
 ### No dependencies on shared config
 
@@ -96,6 +111,7 @@ src/components/Foo/
 ├── Foo.test.tsx         # Vitest (when hooks/utils are split out, or for UI behavior)
 ├── types.ts             # Shared types (size, variant, etc.)
 ├── useFooSomething.ts   # Component-specific hook (when needed)
+├── FooComposited.tsx    # Component that wires the hook into parts (when needed, see Designing for copy-and-paste use)
 └── index.ts             # Public exports
 ```
 
@@ -155,6 +171,8 @@ Represent state via `data-*` on the root; children react via `group-data-[...]/n
 
 - Every component has a `Playground` Story. Tests reuse it via `composeStories`.
 - Story export names match the HTML file names (`spinner-loop.html` → `SpinnerLoop`, display name in Japanese).
+- Story source is what consumers copy. Don't hide wiring in a story-local helper component. Put it in an exported component or write it inline in the Story.
+- Stories that exist only for manual verification or debugging get `tags: ['!autodocs']` so they stay in the sidebar but not in the docs page.
 - For the docs page (a dedicated `<Name>.mdx` file), follow the [`write-component-docs`](../write-component-docs/SKILL.md) skill.
 
 ## Testing

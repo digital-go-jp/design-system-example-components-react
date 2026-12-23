@@ -33,7 +33,7 @@ import { Link } from '../Link';
 ## コンポーネントのガイドライン
 
 <p>
-  <Link href='https://design.digital.go.jp/dads/components/step-navigation/' target='_blank'>ステップナビゲーション（概要）｜デジタル庁デザインシステムβ版</Link>
+  <Link href='https://design.digital.go.jp/dads/components/step-navigation/' target='_blank'>ステップ表示（概要）｜デジタル庁デザインシステムβ版</Link>
 </p>
 
 ## 仕様
@@ -45,7 +45,7 @@ import { Link } from '../Link';
 - `StepNavigationStep`: 各ステップの `<li>`。状態・位置属性を管理する
 - `StepNavigationStepHeader`: ステップのヘッダー。`asChild` で `<a>`/`<button>` への切り替えが可能。スクリーンリーダー向け「ステップ」テキストを自動挿入
 - `StepNavigationNumber`: 番号の丸要素
-- `StepNavigationStateIndicator`: 完了・編集中・エラーの状態アイコンとラベル。`StepNavigationStep` の `state` に応じて表示内容が自動で切り替わる
+- `StepNavigationStateIndicator`: 済み・完了・編集中・エラーの状態アイコンとラベル。`StepNavigationStep` の `state` に応じて表示内容が自動で切り替わる
 - `StepNavigationTitle`: ステップのタイトル
 - `StepNavigationDescription`: ステップの説明文
 
@@ -66,7 +66,7 @@ import { Link } from '../Link';
       <td className='whitespace-nowrap'><code>orientation</code></td>
       <td>
         <div><code>'horizontal' | 'vertical'</code></div>
-        ステップナビゲーションの向き
+        ステップ表示の向き
       </td>
       <td><code>'horizontal'</code></td>
     </tr>
@@ -74,7 +74,7 @@ import { Link } from '../Link';
       <td className='whitespace-nowrap'><code>size</code></td>
       <td>
         <div><code>'normal' | 'small'</code></div>
-        ステップナビゲーションのサイズ
+        ステップ表示のサイズ
       </td>
       <td><code>'normal'</code></td>
     </tr>
@@ -103,7 +103,7 @@ import { Link } from '../Link';
     <tr>
       <td className='whitespace-nowrap'><code>state</code></td>
       <td>
-        <div><code>'reached' | 'completed' | 'editing' | 'error' | 'skipped'</code></div>
+        <div><code>'reached' | 'done' | 'completed-1' | 'completed-2' | 'editing' | 'error' | 'skipped'</code></div>
         ステップの状態。未設定は「デフォルト（未到達）」状態
       </td>
       <td>—</td>
@@ -178,8 +178,16 @@ import { Link } from '../Link';
       <td>到達済み</td>
     </tr>
     <tr>
-      <td><code>completed</code></td>
-      <td>完了済み</td>
+      <td><code>done</code></td>
+      <td>済み</td>
+    </tr>
+    <tr>
+      <td><code>completed-1</code></td>
+      <td>完了</td>
+    </tr>
+    <tr>
+      <td><code>completed-2</code></td>
+      <td>完了（ニュートラルカラー）</td>
     </tr>
     <tr>
       <td><code>editing</code></td>
@@ -239,18 +247,27 @@ import { Link } from '../Link';
 
 ### 状態アイコンを表示する
 
-`completed`、`editing`、`error` 状態では、`StepNavigationNumber` の中に `StepNavigationStateIndicator` を配置して、番号の右上に状態アイコンを表示できます。`state` props に `StepNavigationStep` と同じ状態を渡すと、対応するアイコンとラベルが表示されます。対応する状態でなければ何も描画されません。
+`done`、`completed-1`、`completed-2`、`editing`、`error` 状態では、`StepNavigationNumber` の中に `StepNavigationStateIndicator` を配置して、番号の右上に状態アイコンを表示できます。`state` props に `StepNavigationStep` と同じ状態を渡すと、対応するアイコンとラベルが表示されます。対応する状態でなければ何も描画されません。
 
-#### 完了状態
+#### 済み（Done）
 
 ```tsx
 <StepNavigationNumber>
   1
-  <StepNavigationStateIndicator state="completed" />
+  <StepNavigationStateIndicator state="done" />
 </StepNavigationNumber>
 ```
 
-#### 編集中状態
+#### 完了（Completed 1 / Completed 2）
+
+```tsx
+<StepNavigationNumber>
+  1
+  <StepNavigationStateIndicator state="completed-1" />
+</StepNavigationNumber>
+```
+
+#### 編集中
 
 ```tsx
 <StepNavigationNumber>
@@ -259,7 +276,7 @@ import { Link } from '../Link';
 </StepNavigationNumber>
 ```
 
-#### エラー状態
+#### エラー
 
 ```tsx
 <StepNavigationNumber>
@@ -277,12 +294,12 @@ import { Link } from '../Link';
   <nav aria-label="ステップ">
     <p className="sr-only">全3ステップ中、2ステップ目まで到達済み</p>
     <StepNavigationList>
-      <StepNavigationStep state="completed" first>
+      <StepNavigationStep state="done" first>
         <StepNavigationStepHeader asChild>
           <a href="/step1">
             <StepNavigationNumber>
               1
-              <StepNavigationStateIndicator state="completed" />
+              <StepNavigationStateIndicator state="done" />
             </StepNavigationNumber>
             <StepNavigationTitle>ステップのタイトル</StepNavigationTitle>
           </a>
@@ -306,7 +323,7 @@ import { Link } from '../Link';
 
 ### 番号のみで使用する
 
-タイトルと説明を省略し、番号のみのステップナビゲーションにできます。
+タイトルと説明を省略し、番号のみのステップ表示にできます。
 
 ```tsx
 <StepNavigationStep state="reached" first aria-current="true">
@@ -318,7 +335,7 @@ import { Link } from '../Link';
 
 ### ステップ幅をカスタマイズする（水平方向のみ）
 
-水平方向のステップナビゲーションでは、CSS カスタムプロパティでステップの幅を調整できます。
+水平方向のステップ表示では、CSS カスタムプロパティでステップの幅を調整できます。
 
 ```tsx
 <StepNavigation
